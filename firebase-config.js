@@ -35,6 +35,6 @@ window.SELLER_PCT = 0.5;
 // 7) رفع فيديو وصور المزاد (اختياري) — حساب Cloudinary مجاني
 //    اترك القيم فاضية لو ما عندك حساب: الصور تتصغّر وتنحفظ، والفيديو يكون رابط يوتيوب
 window.CLOUDINARY = {
-  cloudName: "",
-  uploadPreset: ""
+  cloudName: "ekysqndi",
+  uploadPreset: "mazayen"
 };
