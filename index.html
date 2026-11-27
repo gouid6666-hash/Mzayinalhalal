@@ -76,6 +76,15 @@ body.wide .app,body.wide nav.tabs{max-width:1240px}
 .agrid{display:grid;grid-template-columns:1fr;gap:14px}
 .avideo{position:relative;aspect-ratio:16/10;border-radius:14px;overflow:hidden;background:#1d2b2b;order:-1}
 .avideo>img,.avideo>video,.avideo>iframe,.avideo>div{position:absolute;inset:0;width:100%;height:100%}
+.livebox{position:absolute;inset:0;background:#000}.livebox video{object-fit:cover!important}
+.livetag{position:absolute;top:10px;right:10px;z-index:3;background:#D92D20;color:#fff;font-weight:800;font-size:13px;padding:4px 10px;border-radius:999px;display:flex;align-items:center;gap:6px}
+.livetag i{width:8px;height:8px;border-radius:50%;background:#fff;animation:lvb 1s infinite}@keyframes lvb{50%{opacity:.2}}
+.livebar{position:absolute;bottom:10px;left:10px;right:10px;z-index:3;display:flex;gap:8px;justify-content:center}
+.avideo>.livebar{inset:auto 10px 10px 10px;width:auto;height:auto;align-items:center}
+.livebar button{border:0;border-radius:999px;padding:9px 14px;font:inherit;font-weight:800;font-size:14px;cursor:pointer;background:rgba(0,0,0,.6);color:#fff}
+.livebar .lstop{background:#D92D20}
+.livecta{position:absolute;inset:0;z-index:2;border:0;background:rgba(0,0,0,.45);color:#fff;font:inherit;font-weight:800;font-size:18px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;cursor:pointer}
+.livemsg{position:absolute;inset:0;z-index:2;display:flex;align-items:center;justify-content:center;color:#fff;font-weight:700;text-align:center;padding:20px;background:rgba(0,0,0,.55)}
 .aplay{position:absolute;inset:0;margin:auto;width:64px;height:64px;border-radius:50%;border:0;background:rgba(0,0,0,.5);display:flex;align-items:center;justify-content:center;cursor:pointer}
 .aphotos{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
 .athumb{position:relative;aspect-ratio:1;border-radius:12px;overflow:hidden;border:0;padding:0;background:var(--sand);cursor:pointer;min-height:0}
@@ -439,7 +448,7 @@ function maskName(n){n=String(n||'مزايد').trim().split(/\s+/)[0];return n.l
 function auctionCard(a){const st=aState(a);const cover=(a.photos&&a.photos[0])||'';return `<a href="#auction-${a.id}" class="item" style="text-decoration:none;color:inherit">
   ${cover?`<img src="${esc(cover)}" alt="" style="max-height:180px">`:''}
   <div class="row"><b style="font-size:17px">${esc(a.title)}</b>${st==='open'?'<span class="badge ok">● مزاد نشط</span>':st==='soon'?'<span class="badge warn">قريباً</span>':'<span class="badge off">منتهي</span>'}</div>
-  <div class="muted">${esc(a.marahName||'')} — ${esc(a.breed||'')}${a.live?' — <b style="color:#B42318">لايف</b>':''}</div>
+  <div class="muted">${esc(a.marahName||'')} — ${esc(a.breed||'')}${a.liveOn&&aOpen(a)?' — <b style="color:#D92D20">● بث مباشر الآن</b>':a.live?' — <b style="color:#B42318">لايف</b>':''}</div>
   <div class="stats"><div><small>${a.bidsCount?'أعلى مزايدة':'سعر الافتتاح'}</small><b>${money(a.currentPrice)}</b></div><div><small>المزايدات</small><b>${a.bidsCount||0}</b></div><div><small>${st==='soon'?'يبدأ بعد':st==='open'?'باقي':'الحالة'}</small><b data-ends="${st==='soon'?aStart(a):a.endsAt}">${left((st==='soon'?aStart(a):a.endsAt)-now())}</b></div></div></a>`}
 const canDelAuc=a=>S.user&&!aOpen(a)&&(S.isAdmin||(a.sellerId===S.user.uid&&(!a.bidsCount||a.feePaid)));
 function delBtn(a){return canDelAuc(a)?`<button class="btn btn-red btn-sm" style="width:44px;padding:0" aria-label="حذف المزاد" onclick="event.preventDefault();event.stopPropagation();delAuction('${a.id}')">${ic(I.trash,'#7B2333',18)}</button>`:''}
@@ -536,10 +545,11 @@ function viewAuction(id){
       <h1 style="margin:0;font-size:26px">${esc(a.title)}</h1>
       <div class="achips">${chip(IC.tag,'الفئة',a.breed)}${chip(IC.scale,'الوزن',a.weight?a.weight+' كجم':'')}${chip(I.pin,'الموقع',a.location||(seller&&seller.region)||'')}${chip(IC.cal,'الموسم',a.season)}${chip(IC.cal,'العمر التقريبي',a.age)}${chip(IC.tag,'النوع',a.type)}</div>
       ${a.note?`<div class="muted" style="font-size:13px">${esc(a.note)}</div>`:''}
+      ${mine&&st!=='ended'&&AGORA()&&!(LV.aid===a.id&&LV.role==='host')?`<button class="btn btn-dark btn-sm" style="align-self:flex-start;background:#D92D20" onclick="startLive('${a.id}')">${ic(I.play,'#FFFFFF',16)}ابدأ البث المباشر من الجوال</button>`:''}
       ${a.live&&a.videoUrl?`<a class="btn btn-line btn-sm" href="${esc(a.videoUrl)}" target="_blank" rel="noopener" style="align-self:flex-start">${ic(I.play,'#4A2E1A',16)}البث المباشر</a>`:''}
     </div>
     ${photos.length?`<div class="aphotos">${photos.map((p,i)=>`<button class="athumb" onclick="pickMedia('${a.id}',${i})" aria-label="صورة ${i+1}"><img src="${esc(p)}" alt=""></button>`).join('')}</div>`:''}
-    <div class="avideo">${mediaMain(a)}${S.aucSel&&S.aucSel.id===a.id&&S.aucSel.i>=0&&(a.videoFile||a.videoUrl)?`<button class="aplay" onclick="pickMedia('${a.id}',-1)" aria-label="عرض الفيديو">${ic(I.play,'#FFFFFF',26)}</button>`:''}</div>
+    <div class="avideo">${liveSlot(a,mine,st)||mediaMain(a)}${S.aucSel&&S.aucSel.id===a.id&&S.aucSel.i>=0&&(a.videoFile||a.videoUrl)?`<button class="aplay" onclick="pickMedia('${a.id}',-1)" aria-label="عرض الفيديو">${ic(I.play,'#FFFFFF',26)}</button>`:''}</div>
   </section>
   <section class="acard">
     <div class="astats">
@@ -607,6 +617,84 @@ function viewSetup(){
   return `<main style="padding-top:28px"><img class="logo" src="logo.png" alt="مزاين الحلال"><div class="card"><b>باقي خطوة وحدة</b><div class="muted" style="line-height:1.8">افتح ملف <b>firebase-config.js</b> في المستودع، والصق فيه إعدادات مشروعك من Firebase، وبعدها حدّث الصفحة.</div></div></main>`;
 }
 
+
+/* ===================== البث المباشر (Agora) ===================== */
+const AGORA=()=>window.AGORA_APP_ID||'';
+const LV={aid:null,role:null,client:null,cam:null,mic:null,rv:null,ra:null,el:null,facing:'environment',busy:false,msg:''};
+let agoraP=null;
+function loadAgora(){if(window.AgoraRTC)return Promise.resolve(window.AgoraRTC);if(agoraP)return agoraP;
+  agoraP=new Promise((ok,no)=>{const sc=document.createElement('script');sc.src='https://download.agora.io/sdk/release/AgoraRTC_N-4.22.0.js';sc.onload=()=>{try{AgoraRTC.setLogLevel(3)}catch(e){}ok(window.AgoraRTC)};sc.onerror=()=>{agoraP=null;no(new Error('sdk'))};document.head.appendChild(sc)});return agoraP}
+const liveCh=id=>('mz_'+id).replace(/[^A-Za-z0-9_]/g,'').slice(0,60);
+
+// توليد مفتاح دخول Agora (AccessToken2) داخل المتصفح
+async function agoraToken(ch){const cert=window.AGORA_CERT;if(!cert)return window.AGORA_TOKEN||null;
+  const te=new TextEncoder(),parts=[];const u16=n=>{const b=new Uint8Array(2);new DataView(b.buffer).setUint16(0,n,true);return b},u32=n=>{const b=new Uint8Array(4);new DataView(b.buffer).setUint32(0,n>>>0,true);return b};
+  const str=x=>{const b=typeof x==='string'?te.encode(x):x;return cat([u16(b.length),b])};
+  function cat(a){const n=a.reduce((t,x)=>t+x.length,0),o=new Uint8Array(n);let i=0;a.forEach(x=>{o.set(x,i);i+=x.length});return o}
+  const hmac=async(k,m)=>new Uint8Array(await crypto.subtle.sign('HMAC',await crypto.subtle.importKey('raw',k,{name:'HMAC',hash:'SHA-256'},false,['sign']),m));
+  const ts=Math.floor(Date.now()/1000),exp=24*3600,salt=1+Math.floor(Math.random()*99999998);
+  const priv=cat([u16(4),...[1,2,3,4].map(k=>cat([u16(k),u32(exp)]))]);
+  const svc=cat([u16(1),priv,str(ch),str('')]);
+  const info=cat([str(AGORA()),u32(ts),u32(exp),u32(salt),u16(1),svc]);
+  let sg=await hmac(u32(ts),te.encode(cert));sg=await hmac(u32(salt),sg);
+  const sig=await hmac(sg,info);const content=cat([str(sig),info]);
+  const z=new Uint8Array(await new Response(new Blob([content]).stream().pipeThrough(new CompressionStream('deflate'))).arrayBuffer());
+  let bin='';z.forEach(c=>bin+=String.fromCharCode(c));return '007'+btoa(bin)}
+function liveErr(e){const m=String(e&&(e.code||e.message)||e);console.log('live',e);
+  if(/NOT_READABLE|NotAllowed|PERMISSION/i.test(m))return 'اسمح للموقع باستخدام الكاميرا والمايك من إعدادات المتصفح';
+  if(/INVALID_VENDOR_KEY|DYNAMIC_USE_STATIC_KEY|TOKEN|CAN_NOT_GET_GATEWAY/i.test(m))return 'إعدادات البث غير مكتملة (مفتاح Agora). تواصل مع الإدارة';
+  if(m==='sdk')return 'تعذّر تحميل البث، تأكد من الإنترنت';return 'تعذّر تشغيل البث، حاول مرة ثانية'}
+function liveSlot(a,mine,st){
+  if(!AGORA())return '';
+  if(LV.aid===a.id){const host=LV.role==='host';
+    return `<div class="livebox" id="liveSlot"></div><span class="livetag"><i></i>مباشر</span>
+    ${LV.msg?`<div class="livemsg">${esc(LV.msg)}</div>`:''}
+    <div class="livebar">${host?`<button onclick="flipCam()">تبديل الكاميرا</button><button onclick="toggleMic()">${LV.mic&&LV.mic.muted?'تشغيل المايك':'كتم المايك'}</button><button class="lstop" onclick="stopLive()">إيقاف البث</button>`:`<button onclick="toggleSound()">${LV.ra&&LV.mutedOut?'تشغيل الصوت':'كتم الصوت'}</button><button class="lstop" onclick="stopLive()">خروج</button>`}</div>`}
+  if(a.liveOn&&st!=='ended'&&!mine)return `${mediaMain(a)}<button class="livecta" onclick="watchLive('${a.id}')"><span class="livetag" style="position:static"><i></i>بث مباشر الآن</span>${ic(I.play,'#FFFFFF',44)}اضغط للمشاهدة</button>`;
+  return ''}
+function liveAttach(){const slot=document.getElementById('liveSlot');if(!slot||!LV.aid)return;
+  if(!LV.el){LV.el=document.createElement('div');LV.el.style.cssText='position:absolute;inset:0'}
+  slot.appendChild(LV.el);const t=LV.role==='host'?LV.cam:LV.rv;
+  if(t){if(!LV.el.querySelector('video'))try{t.play(LV.el,{fit:'cover',mirror:LV.role==='host'&&LV.facing==='user'})}catch(e){}
+    const v=LV.el.querySelector('video');if(v&&v.paused)v.play().catch(()=>{})}}
+function liveRe(){const v=document.getElementById('view');v._h=null;render()}
+async function startLive(id){if(LV.busy)return;if(!S.user)return toast('سجّل دخولك أول');
+  const a=S.auctions.find(x=>x.id===id);if(!a||a.sellerId!==S.user.uid)return;
+  if(LV.aid)await stopLive();LV.busy=true;LV.aid=id;LV.role='host';LV.msg='جاري تشغيل الكاميرا…';liveRe();
+  try{const R=await loadAgora();const c=R.createClient({mode:'live',codec:'vp8'});LV.client=c;await c.setClientRole('host');
+    await c.join(AGORA(),liveCh(id),await agoraToken(liveCh(id)),null);
+    const [mic,cam]=await R.createMicrophoneAndCameraTracks({AEC:true,ANS:true},{facingMode:LV.facing,encoderConfig:'720p_1',optimizationMode:'motion'});
+    LV.mic=mic;LV.cam=cam;await c.publish([mic,cam]);LV.msg='';
+    db.collection('auctions').doc(id).update({liveOn:true,liveAt:now()}).catch(e=>console.log(e));
+    toast('البث شغّال ✓');
+  }catch(e){const m=liveErr(e);await stopLive();toast(m)}
+  LV.busy=false;liveRe()}
+async function watchLive(id){if(LV.busy)return;if(LV.aid)await stopLive();LV.busy=true;LV.aid=id;LV.role='audience';LV.msg='جاري الاتصال بالبث…';liveRe();
+  try{const R=await loadAgora();const c=R.createClient({mode:'live',codec:'vp8'});LV.client=c;
+    await c.setClientRole('audience',{level:1});
+    c.on('user-published',async(u,type)=>{try{await c.subscribe(u,type);
+      if(type==='video'){LV.rv=u.videoTrack;LV.msg='';if(LV.el)LV.el.innerHTML='';liveRe()}
+      if(type==='audio'){LV.ra=u.audioTrack;if(!LV.mutedOut)u.audioTrack.play()}}catch(e){console.log(e)}});
+    c.on('user-unpublished',(u,type)=>{if(type==='video'){LV.rv=null;if(LV.el)LV.el.innerHTML='';LV.msg='البث متوقف مؤقتاً…';liveRe()}});
+    c.on('user-left',()=>{LV.rv=null;LV.ra=null;if(LV.el)LV.el.innerHTML='';LV.msg='انتهى البث من صاحب الصنف';liveRe()});
+    await c.join(AGORA(),liveCh(id),await agoraToken(liveCh(id)),null);
+    setTimeout(()=>{if(LV.aid===id&&!LV.rv&&LV.role==='audience'){LV.msg='صاحب الصنف ما بدأ البث حالياً';liveRe()}},8000);
+  }catch(e){const m=liveErr(e);await stopLive();toast(m)}
+  LV.busy=false;liveRe()}
+async function stopLive(){const id=LV.aid,host=LV.role==='host',c=LV.client;
+  try{LV.cam&&LV.cam.close();LV.mic&&LV.mic.close()}catch(e){}
+  Object.assign(LV,{aid:null,role:null,client:null,cam:null,mic:null,rv:null,ra:null,msg:'',mutedOut:false});if(LV.el){LV.el.innerHTML='';LV.el.remove();LV.el=null}
+  if(c)try{await c.leave()}catch(e){}
+  if(host&&id&&READY)db.collection('auctions').doc(id).update({liveOn:false}).catch(e=>console.log(e));
+  liveRe()}
+async function flipCam(){if(!LV.cam)return;const want=LV.facing==='environment'?'user':'environment';
+  try{await LV.cam.setDevice({facingMode:want});LV.facing=want}catch(e){
+    try{const cams=await AgoraRTC.getCameras();if(cams.length>1){const cur=LV.cam.getTrackLabel();const nx=cams.find(c=>c.label!==cur)||cams[0];await LV.cam.setDevice(nx.deviceId);LV.facing=want}}catch(e2){toast('ما قدرنا نبدّل الكاميرا')}}
+  try{LV.cam.stop()}catch(e){}liveRe()}
+async function toggleMic(){if(!LV.mic)return;await LV.mic.setMuted(!LV.mic.muted);liveRe()}
+function toggleSound(){LV.mutedOut=!LV.mutedOut;if(LV.ra){LV.mutedOut?LV.ra.stop():LV.ra.play()}liveRe()}
+window.addEventListener('pagehide',()=>{if(LV.role==='host'&&LV.aid&&READY)db.collection('auctions').doc(LV.aid).update({liveOn:false}).catch(()=>{})});
+
 /* ===================== التوجيه ===================== */
 function render(){
   const v=document.getElementById('view');
@@ -635,12 +723,12 @@ function render(){
   const ae=document.activeElement;
   if(ae&&['INPUT','TEXTAREA','SELECT'].includes(ae.tagName)&&ae.type!=='file'&&v.contains(ae)&&ae.id!=='q'&&v._h===h)return;
   document.body.classList.toggle('wide',h.startsWith('auction-'));
-  v._h=h;v.innerHTML=html;tabs(tab);bind();
+  v._h=h;v.innerHTML=html;tabs(tab);bind();liveAttach();
 }
 let unsubBids=null,bidsFor=null;
 function watchBids(){const h=(location.hash||'').slice(1);const id=h.startsWith('auction-')?h.slice(8):null;if(id===bidsFor)return;if(unsubBids){unsubBids();unsubBids=null}S.bids=[];bidsFor=id;
   if(id&&READY)unsubBids=db.collection('auctions').doc(id).collection('bids').orderBy('amount','desc').limit(20).onSnapshot(s=>{S.bids=s.docs.map(d=>d.data());render()},e=>console.log(e))}
-window.addEventListener('hashchange',()=>{const v=document.getElementById('view');v._h=null;watchBids();render();window.scrollTo(0,0)});
+window.addEventListener('hashchange',()=>{if(LV.aid&&location.hash!=='#auction-'+LV.aid)stopLive();const v=document.getElementById('view');v._h=null;watchBids();render();window.scrollTo(0,0)});
 setInterval(()=>{document.querySelectorAll('[data-ends]').forEach(el=>{el.textContent=left(Number(el.dataset.ends)-now())});document.querySelectorAll('[data-clock]').forEach(el=>{const t=Number(el.dataset.clock);const p=clockParts(t-now());el.innerHTML=`<span>${p[0]}</span>:<span>${p[1]}</span>:<span>${p[2]}</span>`;if(t&&t<=now()&&!el._done){el._done=1;setTimeout(()=>{document.getElementById('view')._h=null;render()},800)}})},1000);
 setTimeout(watchBids,0);
 
