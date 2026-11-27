@@ -27,7 +27,7 @@ window.SUB_PRICE = 99;
 window.AD_PRICE = 33;
 
 // 5) رسوم دخول المزاد (غير مستردة)
-window.ENTRY_FEE = 200;
+window.ENTRY_FEE = 100;
 
 // 6) رسوم البيع على صاحب المزاد (نسبة مئوية من سعر البيع)
 window.SELLER_PCT = 0.5;
