@@ -85,6 +85,16 @@ body.wide .app,body.wide nav.tabs{max-width:1240px}
 .livebar .lstop{background:#D92D20}
 .livecta{position:absolute;inset:0;z-index:2;border:0;background:rgba(0,0,0,.45);color:#fff;font:inherit;font-weight:800;font-size:18px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;cursor:pointer}
 .livemsg{position:absolute;inset:0;z-index:2;display:flex;align-items:center;justify-content:center;color:#fff;font-weight:700;text-align:center;padding:20px;background:rgba(0,0,0,.55)}
+.gbtn{background:#fff;color:#1f1f1f;border:1.5px solid #D9CDB6;min-height:56px;font-size:17px;font-weight:800;gap:12px}
+.logincard{align-items:stretch;text-align:center;gap:10px;padding:22px}
+.grid3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.tile{background:#fff;border:1.5px solid var(--line);border-radius:16px;padding:16px 8px;display:flex;flex-direction:column;align-items:center;gap:6px;text-align:center;text-decoration:none;color:var(--ink)}
+.tile b{font-size:15px}.tile span{font-size:11px;color:var(--muted)}
+.otile{flex-direction:row!important;align-items:center;gap:10px;text-decoration:none;color:inherit;padding:14px}.otile b{display:block;font-size:15px}.otile span{font-size:12px}
+.otabs{display:grid;grid-template-columns:1fr 1fr;gap:6px;background:#E9DCC2;border-radius:14px;padding:4px;margin-top:12px}
+.otabs a{text-align:center;padding:10px 4px;border-radius:11px;text-decoration:none;color:var(--ink);font-weight:700;font-size:14px}.otabs a.on{background:#fff;box-shadow:0 1px 4px rgba(0,0,0,.08)}
+.oav{width:46px;height:46px;flex:0 0 auto;border-radius:50%;background:var(--teal);display:flex;align-items:center;justify-content:center}
+.obtn{width:42px;height:42px;flex:0 0 42px;border-radius:50%;border:1.5px solid var(--teal);display:flex;align-items:center;justify-content:center}
 .rtrash{width:42px;height:42px;flex:0 0 42px;border-radius:50%;border:0;background:#D92D20;display:inline-flex;align-items:center;justify-content:center;cursor:pointer;box-shadow:0 2px 8px rgba(217,45,32,.35)}.rtrash:active{transform:scale(.92)}
 .aplay{position:absolute;inset:0;margin:auto;width:64px;height:64px;border-radius:50%;border:0;background:rgba(0,0,0,.5);display:flex;align-items:center;justify-content:center;cursor:pointer}
 .aphotos{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
@@ -204,11 +214,15 @@ if(READY){
         unsubAdmin.push(db.collection('receipts').orderBy('createdAt','desc').limit(100).onSnapshot(s=>{S.receipts=s.docs.map(d=>({id:d.id,...d.data()}));render()}));
       }
     }
+    if(u){let a=S.after;try{a=a||sessionStorage.getItem('mzAfter');sessionStorage.removeItem('mzAfter')}catch(e){}S.after=null;if(a&&location.hash!=='#'+a){go(a);return}}
     render();
   });
 }
+const GLOGO='<svg width="22" height="22" viewBox="0 0 48 48" aria-hidden="true"><path fill="#FFC107" d="M43.6 20.5H42V20H24v8h11.3C33.7 32.7 29.2 36 24 36c-6.6 0-12-5.4-12-12s5.4-12 12-12c3.1 0 5.8 1.2 8 3.1l5.7-5.7C34.1 6.1 29.3 4 24 4 12.9 4 4 12.9 4 24s8.9 20 20 20 20-8.9 20-20c0-1.2-.1-2.4-.4-3.5z"/><path fill="#FF3D00" d="m6.3 14.7 6.6 4.8C14.7 15.1 19 12 24 12c3.1 0 5.8 1.2 8 3.1l5.7-5.7C34.1 6.1 29.3 4 24 4 16.3 4 9.7 8.3 6.3 14.7z"/><path fill="#4CAF50" d="M24 44c5.2 0 9.9-2 13.4-5.2l-6.2-5.2C29.2 35.1 26.7 36 24 36c-5.2 0-9.6-3.3-11.3-8l-6.5 5C9.5 39.6 16.2 44 24 44z"/><path fill="#1976D2" d="M43.6 20.5H42V20H24v8h11.3c-.8 2.2-2.2 4.2-4.1 5.6l6.2 5.2C37 39.2 44 34 44 24c0-1.2-.1-2.4-.4-3.5z"/></svg>';
+function loginCard(msg,after){return `<div class="card logincard"><b style="font-size:18px">ادخل بضغطة وحدة</b><div class="muted">${msg}</div><button class="btn gbtn" onclick="needLogin('${after||''}')">${GLOGO}الدخول بحساب Google</button><div class="muted" style="font-size:12px">بدون كلمة سر وبدون تسجيل. والتصفح متاح للكل بدون دخول.</div></div>`}
+function needLogin(after){if(after){S.after=after;try{sessionStorage.setItem('mzAfter',after)}catch(e){}}if(S.user){if(after)go(after);return}signIn()}
 async function signIn(){
-  const p=new firebase.auth.GoogleAuthProvider();
+  const p=new firebase.auth.GoogleAuthProvider();p.setCustomParameters({prompt:'select_account'});
   try{await auth.signInWithPopup(p)}catch(e){if(e.code==='auth/popup-blocked'||e.code==='auth/operation-not-supported-in-this-environment'||e.code==='auth/cancelled-popup-request'){await auth.signInWithRedirect(p)}else if(e.code!=='auth/popup-closed-by-user'){toast('تعذّر الدخول: '+(e.code||''))}}
 }
 function signOut(){auth.signOut();go('home')}
@@ -257,13 +271,14 @@ function viewHome(){
   <a href="#marahs" class="card" style="text-decoration:none;color:inherit;align-items:center;text-align:center;gap:6px;background:#E9DCC2;border:2px solid var(--teal)">${ic(I.marah,'#4A2E1A',30)}<b style="font-size:16px">الصنف والمزاين</b><span class="muted" style="font-size:12px">المرحان الموثّقة</span></a>
   <a href="#market" class="card" style="text-decoration:none;color:inherit;align-items:center;text-align:center;gap:6px;background:#E9DCC2;border:2px solid var(--teal)">${ic(I.store,'#4A2E1A',30)}<b style="font-size:16px">سوق الحلال</b><span class="muted" style="font-size:12px">بيع وشراء — غنم وماعز</span></a></div>
   <a href="#auctions" class="card" style="text-decoration:none;color:inherit;flex-direction:row;align-items:center;gap:14px;background:#E9DCC2;border:2px solid var(--teal)">${ic(I.gavel,'#4A2E1A',30)}<div style="flex:1"><b style="font-size:16px">المزاد</b><div class="muted" style="font-size:12px">مزادات الصنف بالفيديو واللايف</div></div>${S.auctions.filter(aOpen).length?`<span class="badge ok">${S.auctions.filter(aOpen).length} مزاد مفتوح</span>`:''}</a>
+  <div class="grid2"><a href="#owners-sanf" class="card otile">${ic(I.marah,'#13857F',24)}<div><b>أصحاب الصنف</b><span class="muted">${S.marahs.length} مراح</span></div></a><a href="#owners-halal" class="card otile">${ic(I.user,'#13857F',24)}<div><b>أصحاب الحلال</b><span class="muted">${halalOwners().length} معلن</span></div></a></div>
   <div class="row"><h2 class="title" style="font-size:22px">المرحان</h2><a class="link" href="#marahs">عرض الكل</a></div>
   ${!S.loaded?'<div class="empty">جاري التحميل…</div>':list.length?list.map(marahCard).join(''):'<div class="empty">ما فيه مرحان بهذا البحث حالياً</div>'}
-  <a class="btn btn-reg" href="#account">سجّل مراحك — ${price()} ريال شهرياً</a></main>`;
+  <a class="btn btn-reg" href="#register">سجّل مراحك — ${price()} ريال شهرياً</a></main>`;
 }
 function viewMarahs(){
-  return `<div class="top"><div class="head"><h1>الصنف والمزاين</h1></div><div class="muted" style="margin-top:6px">المرحان المشتركة وحلالها المميز</div><a class="link" href="#mazayen" style="display:inline-flex;align-items:center;gap:6px;margin-top:8px">${ic(I.cup,'#7B2333',16)}المزاين وترتيب المرحان</a></div>
-  <main>${S.marahs.length?S.marahs.map(marahCard).join(''):'<div class="empty">ما فيه مرحان للحين</div>'}<a class="btn btn-reg" href="#account">سجّل مراحك</a></main>`;
+  return `<div class="top"><div class="head"><h1>الصنف والمزاين</h1></div><div class="muted" style="margin-top:6px">المرحان المشتركة وحلالها المميز</div><a class="link" href="#owners-sanf" style="display:inline-flex;align-items:center;gap:6px;margin-top:8px;margin-left:16px">${ic(I.user,'#7B2333',16)}أصحاب الصنف</a><a class="link" href="#mazayen" style="display:inline-flex;align-items:center;gap:6px;margin-top:8px">${ic(I.cup,'#7B2333',16)}المزاين وترتيب المرحان</a></div>
+  <main>${S.marahs.length?S.marahs.map(marahCard).join(''):'<div class="empty">ما فيه مرحان للحين</div>'}<a class="btn btn-reg" href="#register">سجّل مراحك</a></main>`;
 }
 function itemBlock(i,owner){
   const sold=i.status==='مباع';
@@ -271,7 +286,7 @@ function itemBlock(i,owner){
   <div class="row"><b style="font-size:17px">${esc(i.breed)} — ${esc(i.type)} ${esc(i.age)}</b><span class="badge ${sold?'off':i.price?'ok':'warn'}">${sold?'مباع':i.price?'متوفر':'على السوم'}</span></div>
   <div class="muted" style="display:flex;gap:16px;flex-wrap:wrap"><span>العدد: ${i.count||'—'}</span><span>السعر: ${i.price?money(i.price)+' للرأس':'على السوم'}</span></div>
   ${i.note?`<div class="muted">${esc(i.note)}</div>`:''}
-  ${owner?`<div class="seg"><button class="btn btn-line btn-sm" onclick="toggleSold('${i.id}','${sold?'متوفر':'مباع'}')">${sold?'رجّعه متوفر':'علّمه مباع'}</button><button class="btn btn-red btn-sm" onclick="delItem('${i.id}')">حذف</button></div>`:''}</div>`;
+  ${owner?`<div class="seg"><button class="btn btn-line btn-sm" onclick="toggleSold('${i.id}','${sold?'متوفر':'مباع'}')">${sold?'رجّعه متوفر':'علّمه مباع'}</button>${trashBtn(`delItem('${i.id}')`,'حذف الحلال')}</div>`:''}</div>`;
 }
 function viewMarah(id){
   const m=S.marahs.find(x=>x.id===id)||(S.myMarah&&S.myMarah.id===id?S.myMarah:null);
@@ -282,13 +297,13 @@ function viewMarah(id){
   const mine=S.user&&S.user.uid===m.id;
   return `<div class="top dark" style="display:flex;flex-direction:column;gap:12px">${backBtn(true)}
   <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap"><h1 style="margin:0;font-size:28px">${esc(m.name)}</h1>${verifiedBadge(m)}</div>
-  <div style="color:#E3F4F2">المالك: ${esc(m.ownerName)}</div>
+  <div style="display:flex;align-items:center;gap:10px"><div style="color:#E3F4F2;flex:1">المالك: ${esc(m.ownerName)}</div>${mine||S.isAdmin?trashBtn(`delMarah('${m.id}')`,'حذف المراح'):''}</div>
   <div style="display:flex;align-items:center;gap:6px;color:#E3F4F2;font-size:14px">${ic(I.pin,'#FFE7A8',16)}${esc(m.region||'—')}${m.mapUrl?` — <a href="${esc(m.mapUrl)}" target="_blank" rel="noopener" style="color:#FFE7A8">افتح الموقع</a>`:''}</div></div>
   <main>
   <div class="stats"><div style="text-align:center"><b>${total||'—'}</b><small>رأس متوفر</small></div><div style="text-align:center"><b>${breeds}</b><small>أصناف</small></div><div style="text-align:center"><b>${m.awards||0}</b><small>جوائز مزاين</small></div></div>
   ${m.lat&&m.lng?`<div class="card" style="padding:0;overflow:hidden"><iframe title="موقع المراح" src="https://maps.google.com/maps?q=${Number(m.lat)},${Number(m.lng)}&z=13&output=embed" style="width:100%;height:220px;border:0;display:block" loading="lazy"></iframe><a class="btn btn-line" style="border:0;border-top:1px solid var(--line);border-radius:0" href="${esc(m.mapUrl||`https://www.google.com/maps?q=${m.lat},${m.lng}`)}" target="_blank" rel="noopener">${ic(I.pin,'#4A2E1A',18)}افتح في خرائط Google</a></div>`:m.mapUrl?`<a class="btn btn-line" href="${esc(m.mapUrl)}" target="_blank" rel="noopener">${ic(I.pin,'#4A2E1A',18)}موقع المراح على خرائط Google</a>`:''}
   <div class="row"><h2 class="title">الحلال المعروض</h2>${mine?'<a class="link" href="#add">+ إضافة حلال</a>':''}</div>
-  ${its.length?its.map(i=>itemBlock(i,mine)).join(''):'<div class="empty">ما فيه حلال معروض للحين</div>'}
+  ${its.length?its.map(i=>itemBlock(i,mine||S.isAdmin)).join(''):'<div class="empty">ما فيه حلال معروض للحين</div>'}
   ${contactBtns(m)}${shareBtn(m.name+' — '+(m.region||'')+' | مزاين الحلال','marah-'+m.id)}</main>`;
 }
 function marahForm(m){
@@ -309,30 +324,42 @@ function marahForm(m){
 }
 function viewAccount(){
   const top=`<div class="top" style="display:flex;align-items:center;gap:12px"><img src="logo.png" alt="" style="width:56px;height:auto"><h1 style="margin:0;font-size:24px">حسابي</h1></div>`;
-  if(!S.user)return top+`<main><a class="link" href="#terms" style="text-align:center">الشروط والأحكام</a><div class="card"><b>الدخول بحساب Google</b><div class="muted">سجّل دخولك عشان تسجّل مراحك وتضيف حلالك، أو تنشر طلب شراء.</div><button class="btn btn-dark" onclick="signIn()">الدخول بحساب Google</button></div></main>`;
-  const m=S.myMarah;
-  let body='';
-  if(!m){body=marahForm()+`<div class="notice">بعد التسجيل، اشترك بـ${price()} ريال شهرياً عشان يظهر مراحك في التطبيق وتقدر تضيف حلالك.</div>`}
-  else{
+  if(!S.user)return top+`<main>${loginCard('عشان تسجّل مراحك، أو تنشر إعلان في السوق، أو تدخل المزاد.','account')}<a class="link" href="#terms" style="text-align:center">الشروط والأحكام</a></main>`;
+  const m=S.myMarah;const myAds=S.ads.filter(a=>a.uid===S.user.uid);
+  const first=(S.user.displayName||'').split(' ')[0];
+  let body=`<div class="card" style="gap:4px"><b style="font-size:18px">هلا ${esc(first)} 👋</b><div class="muted">وش تبغى تسوي اليوم؟</div></div>
+  <div class="grid3">
+  <a class="tile" href="${m?'#marah-'+m.id:'#register'}">${ic(I.marah,'#13857F',30)}<b>${m?'مراحي':'سجّل مراحك'}</b><span>صاحب صنف</span></a>
+  <a class="tile" href="#newad">${ic(I.store,'#13857F',30)}<b>أضف إعلان</b><span>بيع أو شراء</span></a>
+  <a class="tile" href="#auctions">${ic(I.gavel,'#13857F',30)}<b>المزاد</b><span>زايد أو افتح مزاد</span></a></div>
+  ${myAds.length?`<a class="btn btn-line" href="#myads">${ic(I.list,'#4A2E1A',18)}إعلاناتي (${myAds.length})</a>`:''}`;
+  if(m){
+  {
     const live=isLive(m);
     const until=m.activeUntil?new Date(m.activeUntil).toLocaleDateString('ar-SA'):'';
     const its=itemsOf(m.id);
-    body=`<div class="card"><div class="row"><h2 class="title">${esc(m.name)}</h2>${live?'<span class="badge ok">الاشتراك مفعّل</span>':'<span class="badge warn">بانتظار الاشتراك</span>'}</div>
+    body+=`<div class="card"><div class="row"><h2 class="title">${esc(m.name)}</h2>${live?'<span class="badge ok">الاشتراك مفعّل</span>':'<span class="badge warn">بانتظار الاشتراك</span>'}</div>
     ${live&&until?`<div class="muted">ينتهي الاشتراك: ${until}</div>`:''}
     ${live?`<a class="btn btn-dark" href="#add">إضافة حلال</a><a class="btn btn-line" href="#marah-${m.id}">صفحة مراحي</a>`:''}
     <a class="btn btn-reg" href="#subscribe">${live?'تجديد الاشتراك':'الاشتراك — '+price()+' ريال شهرياً'}</a></div>
     ${live&&its.length?`<h2 class="title">حلالي</h2>`+its.map(i=>itemBlock(i,true)).join(''):''}
-    <details class="card"><summary style="cursor:pointer;font-weight:700">تعديل بيانات المراح</summary>${marahForm(m)}</details>`;
-  }
+    <details class="card"><summary style="cursor:pointer;font-weight:700">تعديل بيانات المراح</summary>${marahForm(m)}<button type="button" class="btn btn-red" onclick="delMarah('${m.id}')">${ic(I.trash,'#7B2333',18)}حذف المراح وكل حلاله</button></details>`;
+  }}
   return top+`<main>${body}
   ${S.isAdmin?'<a class="btn btn-gold" href="#admin">لوحة الإدارة</a>':''}
   <div class="muted" style="text-align:center">${esc(S.user.email||'')}</div>
   <details class="muted" style="text-align:center;font-size:12px"><summary style="cursor:pointer">رقم الحساب (للإدارة)</summary><div style="direction:ltr;word-break:break-all;margin-top:6px">${esc(S.user.uid)}</div><button class="btn btn-line btn-sm" style="margin:8px auto 0" onclick="navigator.clipboard.writeText('${S.user.uid}').then(()=>toast('انسخ'))">نسخ</button></details>
   <a class="link" href="#terms" style="text-align:center">الشروط والأحكام</a>
-  <button class="btn btn-red" onclick="signOut()">تسجيل الخروج</button></main>`;
+  <button class="btn btn-line" onclick="signOut()">تسجيل الخروج</button>
+  <button class="link" style="background:none;border:0;color:#B42318;cursor:pointer;font:inherit;font-size:13px;margin:4px auto" onclick="deleteMyAccount()">حذف حسابي وكل بياناتي</button></main>`;
+}
+function viewRegister(){
+  if(!S.user)return `<main><div class="head">${backBtn()}<h1>سجّل مراحك</h1></div>${loginCard('ادخل وسجّل مراحك في دقيقة.','register')}</main>`;
+  if(S.myMarah)return viewAccount();
+  return `<main><div class="head">${backBtn()}<h1>سجّل مراحك</h1></div>${marahForm({ownerName:S.user.displayName||''})}<div class="notice">بعد التسجيل، اشترك بـ${price()} ريال شهرياً عشان يظهر مراحك وتقدر تضيف حلالك وتفتح مزاد.</div></main>`;
 }
 function viewAdd(){
-  if(!S.user)return viewAccount();
+  if(!S.user)return `<main><div class="head">${backBtn()}<h1>إضافة حلال</h1></div>${loginCard('ادخل عشان تضيف حلالك.','add')}</main>`;
   if(!isLive(S.myMarah))return `<main><div class="head">${backBtn()}<h1>إضافة حلال</h1></div><div class="notice">إضافة الحلال تحتاج اشتراك مفعّل.</div><a class="btn btn-reg" href="#subscribe">الاشتراك</a></main>`;
   return `<main><div class="head">${backBtn()}<h1>إضافة حلال</h1></div>
   <div class="muted">تنضاف إلى: ${esc(S.myMarah.name)}</div>
@@ -376,6 +403,7 @@ function adCard(a){
   return `<div class="item">${a.photo?`<img src="${a.photo}" alt="${esc(a.breed||a.animal)}">`:''}
   <div class="row"><b style="font-size:17px">${kindLbl}: ${esc(a.count)} ${esc(a.animal)} ${esc(a.breed||'')}</b><span class="badge ${sell?'ok':'warn'}">${sell?'بيع':'شراء'}</span></div>
   <div class="seg" style="font-size:13px"><span class="badge off">${esc(a.origin)}</span><span class="badge off">${esc(a.type)}</span>${a.age?`<span class="badge off">${esc(a.age)}</span>`:''}<span class="badge off">${ic(I.pin,'#6B5A45',12)}${esc(a.city)}</span></div>
+  <a class="muted" href="#seller-${a.uid}" style="font-size:13px;display:flex;align-items:center;gap:6px;text-decoration:none">${ic(I.user,'#13857F',14)}${esc(a.name||'صاحب حلال')}</a>
   <div class="muted">${sell?'السعر':'الميزانية'}: <b style="color:var(--ink)">${a.price?money(a.price)+(sell?' للرأس':''):(sell?'على السوم':'مفتوحة')}</b></div>
   ${a.note?`<div class="muted">${esc(a.note)}</div>`:''}
   ${adLive(a)?shareBtn(kindLbl+': '+a.count+' '+a.animal+' '+(a.breed||'')+' — '+a.city+' | مزاين الحلال','ad-'+a.id,true):''}
@@ -395,16 +423,16 @@ function viewMarket(){
   ${S.mkBreed!=='الكل'?`<h2 class="title">إعلانات ${esc(S.mkBreed)}</h2>`:'<h2 class="title">أحدث الإعلانات</h2>'}
   ${list.length?list.map(adCard).join(''):'<div class="empty">ما فيه إعلانات بهذا البحث</div>'}
   <a class="btn btn-dark" style="min-height:52px;font-size:16px;font-weight:800" href="#newad">${ic(I.plus,'#FFFFFF',20,2.2)}أضف إعلانك</a>
-  ${S.user?`<a class="link" href="#myads" style="text-align:center">إعلاناتي</a>`:''}
+  <div class="grid2"><a class="btn btn-line" href="#owners-halal">${ic(I.user,'#4A2E1A',18)}أصحاب الحلال</a>${S.user?`<a class="btn btn-line" href="#myads">${ic(I.list,'#4A2E1A',18)}إعلاناتي</a>`:''}</div>
   <div class="muted" style="font-size:13px">الإعلان بـ${adPrice()} ريال ويبقى ${AD_DAYS} يوم، وتجدده من «إعلاناتي».</div></main>`;
 }
 function viewMyAds(){
-  if(!S.user)return viewAccount();
+  if(!S.user)return `<main><div class="head">${backBtn()}<h1>إعلاناتي</h1></div>${loginCard('ادخل عشان تشوف إعلاناتك.','myads')}</main>`;
   const mine=S.ads.filter(a=>a.uid===S.user.uid);
   return `<main><div class="head">${backBtn()}<h1>إعلاناتي</h1></div>${mine.length?mine.map(adCard).join(''):'<div class="empty">ما عندك إعلانات</div>'}<a class="btn btn-gold" href="#newad">أضف إعلان</a></main>`;
 }
 function viewNewAd(){
-  if(!S.user)return `<main><div class="head">${backBtn()}<h1>إعلان جديد</h1></div><div class="card"><b>سجّل دخولك أول</b><div class="muted">نشر الإعلان يحتاج دخول بحساب Google.</div><button class="btn btn-dark" onclick="signIn()">الدخول بحساب Google</button></div></main>`;
+  if(!S.user)return `<main><div class="head">${backBtn()}<h1>إعلان جديد</h1></div>${loginCard('ادخل وتقدر تنشر إعلانك على طول.','newad')}</main>`;
   const an=S.adAnimal||'غنم';
   return `<main><div class="head">${backBtn()}<h1>إعلان جديد</h1></div>
   <form id="adForm" style="display:flex;flex-direction:column;gap:14px">
@@ -416,7 +444,7 @@ function viewNewAd(){
   <label class="f">العمر (اختياري)<select name="age"><option value="">—</option>${opts(AGES)}</select></label>
   <label class="f">العدد<input name="count" type="number" min="1" inputmode="numeric" required placeholder="مثال: 10"></label>
   <label class="f">السعر / الميزانية<input name="price" type="number" min="0" inputmode="numeric" placeholder="فاضي = على السوم"></label></div>
-  <div class="grid2"><label class="f">المدينة<input name="city" required placeholder="مثال: بريدة"></label>
+  <div class="grid2"><label class="f">اسمك<input name="name" required placeholder="الاسم اللي يظهر للناس" value="${esc((S.myMarah&&S.myMarah.ownerName)||S.user.displayName||'')}"></label><label class="f">المدينة<input name="city" required placeholder="مثال: بريدة"></label>
   <label class="f">جوالك (واتساب)<input name="phone" required inputmode="tel" placeholder="05xxxxxxxx" value="${esc(S.myMarah?S.myMarah.phone:'')}"></label></div>
   <label class="f">صورة (اختياري)<input name="photo" type="file" accept="image/*" style="padding-top:10px"></label>
   <label class="f">ملاحظات<textarea name="note" rows="3" placeholder="مثال: مطعّمة، مفحوصة، التوصيل متاح"></textarea></label>
@@ -451,7 +479,7 @@ function auctionCard(a){const st=aState(a);const cover=(a.photos&&a.photos[0])||
   <div class="row"><b style="font-size:17px">${esc(a.title)}</b>${st==='open'?'<span class="badge ok">● مزاد نشط</span>':st==='soon'?'<span class="badge warn">قريباً</span>':'<span class="badge off">منتهي</span>'}</div>
   <div class="muted">${esc(a.marahName||'')} — ${esc(a.breed||'')}${a.liveOn&&aOpen(a)?' — <b style="color:#D92D20">● بث مباشر الآن</b>':a.live?' — <b style="color:#B42318">لايف</b>':''}</div>
   <div class="stats"><div><small>${a.bidsCount?'أعلى مزايدة':'سعر الافتتاح'}</small><b>${money(a.currentPrice)}</b></div><div><small>المزايدات</small><b>${a.bidsCount||0}</b></div><div><small>${st==='soon'?'يبدأ بعد':st==='open'?'باقي':'الحالة'}</small><b data-ends="${st==='soon'?aStart(a):a.endsAt}">${left((st==='soon'?aStart(a):a.endsAt)-now())}</b></div></div></a>`}
-const canDelAuc=a=>S.user&&!aOpen(a)&&(S.isAdmin||(a.sellerId===S.user.uid&&(!a.bidsCount||a.feePaid)));
+const canDelAuc=a=>S.user&&(S.isAdmin||(!aOpen(a)&&a.sellerId===S.user.uid&&(!a.bidsCount||a.feePaid)));
 function trashBtn(fn,label){return `<button class="rtrash" aria-label="${label}" title="${label}" onclick="event.preventDefault();event.stopPropagation();${fn}">${ic(I.trash,'#FFFFFF',20,2.2)}</button>`}
 function delBtn(a){return canDelAuc(a)?trashBtn(`delAuction('${a.id}')`,'حذف المزاد'):''}
 function viewAuctions(){
@@ -459,8 +487,8 @@ function viewAuctions(){
   const unpaid=S.user?S.auctions.filter(a=>a.sellerId===S.user.uid&&!aOpen(a)&&a.bidsCount&&!a.feePaid):[];
   const canOpen=isLive(S.myMarah)&&!unpaid.length;
   return `<div class="top"><h1 style="margin:0;font-size:28px">المزاد</h1><div class="muted" style="margin-top:4px">مزادات الصنف بالفيديو واللايف — رسوم الدخول ${entryFee()} ريال غير مستردة</div></div>
-  <main><h2 class="title">المزادات المفتوحة</h2>${open.length?open.map(auctionCard).join(''):'<div class="empty">ما فيه مزادات مفتوحة الحين</div>'}
-  ${canOpen?`<a class="btn btn-dark" style="min-height:52px;font-size:16px;font-weight:800" href="#newauction">${ic(I.plus,'#FFFFFF',20,2.2)}افتح مزاد لحلالك</a>`:unpaid.length?`<div class="notice">عندك رسوم بيع غير مدفوعة على مزاد «${esc(unpaid[0].title)}». <a class="link" href="#auction-${unpaid[0].id}">ادفعها</a> عشان تقدر تفتح مزاد جديد.</div>`:`<div class="notice">فتح المزاد متاح لأصحاب المرحان المشتركة. <a class="link" href="#account">سجّل مراحك</a></div>`}
+  <main><h2 class="title">المزادات المفتوحة</h2>${open.length?open.map(a=>S.isAdmin?`<div style="position:relative">${auctionCard(a)}<div style="position:absolute;bottom:-12px;left:-8px;z-index:2">${delBtn(a)}</div></div>`:auctionCard(a)).join(''):'<div class="empty">ما فيه مزادات مفتوحة الحين</div>'}
+  ${canOpen?`<a class="btn btn-dark" style="min-height:52px;font-size:16px;font-weight:800" href="#newauction">${ic(I.plus,'#FFFFFF',20,2.2)}افتح مزاد لحلالك</a>`:unpaid.length?`<div class="notice">عندك رسوم بيع غير مدفوعة على مزاد «${esc(unpaid[0].title)}». <a class="link" href="#auction-${unpaid[0].id}">ادفعها</a> عشان تقدر تفتح مزاد جديد.</div>`:`<div class="notice">فتح المزاد متاح لأصحاب المرحان المشتركة. <a class="link" href="#register">سجّل مراحك</a></div>`}
   ${ended.length?'<h2 class="title">مزادات منتهية</h2>'+ended.map(a=>`<div style="position:relative">${auctionCard(a)}${canDelAuc(a)?`<div style="position:absolute;bottom:-12px;left:-8px;z-index:2">${delBtn(a)}</div>`:''}</div>`).join(''):''}</main>`;
 }
 function toLocalInput(ms){const d=new Date(ms-new Date().getTimezoneOffset()*60000);return d.toISOString().slice(0,16)}
@@ -578,7 +606,7 @@ function viewRequests(){
   <div class="grid2"><label class="f">الصنف<select name="breed">${opts(BREEDS)}</select></label><label class="f">النوع<select name="type">${opts(TYPES)}</select></label>
   <label class="f">العدد<input name="count" type="number" min="1" inputmode="numeric" placeholder="مثال: 20" required></label><label class="f">المدينة<input name="city" placeholder="مثال: الرياض" required></label></div>
   <label class="f">جوالك للتواصل<input name="phone" inputmode="tel" placeholder="05xxxxxxxx" required></label>
-  <button class="btn btn-gold">نشر الطلب</button></form>`:`<div class="card"><b>تبغى تشتري؟</b><div class="muted">سجّل دخولك وانشر طلبك، والمرحان تتواصل معك.</div><button class="btn btn-dark" onclick="signIn()">الدخول بحساب Google</button></div>`;
+  <button class="btn btn-gold">نشر الطلب</button></form>`:`${loginCard('ادخل وانشر طلبك، والمرحان تتواصل معك.','oldrequests')}`;
   return `<div class="top dark"><h1 style="margin:0;font-size:28px">طلبات الشراء</h1><div style="color:#E3F4F2;margin-top:4px">المشتري يطلب، والمرحان ترد</div></div>
   <main>${form}
   ${S.requests.length?S.requests.map(r=>{const mine=S.user&&S.user.uid===r.uid;const n=waNum(r.phone);return `<div class="item"><div class="row"><b style="font-size:17px">مطلوب ${esc(r.count)} رأس ${esc(r.breed)}</b><span class="muted" style="font-size:12px">${r.createdAt?new Date(r.createdAt).toLocaleDateString('ar-SA'):''}</span></div>
@@ -613,12 +641,65 @@ function viewAdmin(){
   <button class="btn btn-line btn-sm" onclick="setField('${m.id}','verified',${!m.verified})">${m.verified?'إلغاء التوثيق':'توثيق'}</button>
   <button class="btn btn-line btn-sm" onclick="addAward('${m.id}',1)">+ نقطة</button>
   <button class="btn btn-line btn-sm" onclick="addAward('${m.id}',-1)">− نقطة</button>
-  <span class="muted" style="align-self:center">النقاط: ${m.awards||0}</span></div></div>`}).join('')}</main>`;
+  <span class="muted" style="align-self:center">النقاط: ${m.awards||0}</span><span style="flex:1"></span>${trashBtn(`delAccount('${m.id}')`,'حذف الحساب كامل')}</div></div>`}).join('')}
+  <h2 class="title">أصحاب الحلال (${halalOwners(true).length})</h2>
+  ${halalOwners(true).map(o=>`<div class="item" style="flex-direction:row;align-items:center;gap:10px"><a href="#seller-${o.uid}" style="flex:1;text-decoration:none;color:inherit"><b>${esc(o.name)}</b><div class="muted" style="font-size:13px">${esc(o.city)} — ${o.count} إعلان — <span style="direction:ltr">${esc(o.phone)}</span></div></a>${trashBtn(`delAccount('${o.uid}')`,'حذف الحساب كامل')}</div>`).join('')||'<div class="empty">ما فيه معلنين</div>'}</main>`;
 }
 function viewSetup(){
   return `<main style="padding-top:28px"><img class="logo" src="logo.png" alt="مزاين الحلال"><div class="card"><b>باقي خطوة وحدة</b><div class="muted" style="line-height:1.8">افتح ملف <b>firebase-config.js</b> في المستودع، والصق فيه إعدادات مشروعك من Firebase، وبعدها حدّث الصفحة.</div></div></main>`;
 }
 
+
+
+/* ===================== أصحاب الصنف وأصحاب الحلال ===================== */
+function halalOwners(all){const m={};S.ads.filter(a=>all||adLive(a)).forEach(a=>{const o=m[a.uid]||(m[a.uid]={uid:a.uid,name:a.name||'صاحب حلال',city:a.city||'',phone:a.phone||'',count:0,breeds:new Set(),last:0});o.count++;if(a.breed)o.breeds.add(a.breed);if((a.createdAt||0)>o.last){o.last=a.createdAt||0;if(a.name)o.name=a.name;o.city=a.city||o.city;o.phone=a.phone||o.phone}});return Object.values(m).sort((a,b)=>b.last-a.last)}
+function viewOwners(tab){
+  const q=(S.ownQ||'').trim();const sanf=tab!=='halal';
+  const list=sanf?S.marahs.filter(m=>!q||[m.name,m.ownerName,m.region].join(' ').includes(q)):halalOwners(S.isAdmin).filter(o=>!q||[o.name,o.city,...o.breeds].join(' ').includes(q));
+  const row=sanf?m=>{const its=itemsOf(m.id).filter(i=>i.status!=='مباع');const n=waNum(m.phone);return `<div class="item" style="flex-direction:row;align-items:center;gap:12px">
+    <a href="#marah-${m.id}" class="oav">${ic(I.marah,'#FFFFFF',22)}</a>
+    <a href="#marah-${m.id}" style="flex:1;min-width:0;text-decoration:none;color:inherit"><b>${esc(m.ownerName)}</b>${m.verified?' '+ic(I.check,'#13857F',14,3):''}<div class="muted" style="font-size:13px">${esc(m.name)} — ${esc(m.region||'')}</div><div class="muted" style="font-size:12px">${its.length} صنف معروض${m.awards?' — '+m.awards+' نقطة مزاين':''}</div></a>
+    ${n?`<a class="obtn" href="https://wa.me/${n}" target="_blank" rel="noopener" aria-label="واتساب">${ic(I.wa,'#13857F',20)}</a>`:''}${S.isAdmin?trashBtn(`delAccount('${m.id}')`,'حذف الحساب كامل'):''}</div>`}
+  :o=>{const n=waNum(o.phone);return `<div class="item" style="flex-direction:row;align-items:center;gap:12px">
+    <a href="#seller-${o.uid}" class="oav" style="background:#B8862E">${ic(I.user,'#FFFFFF',22)}</a>
+    <a href="#seller-${o.uid}" style="flex:1;min-width:0;text-decoration:none;color:inherit"><b>${esc(o.name)}</b><div class="muted" style="font-size:13px">${esc(o.city)} — ${o.count} إعلان</div><div class="muted" style="font-size:12px">${esc([...o.breeds].slice(0,3).join('، '))}</div></a>
+    ${n?`<a class="obtn" href="https://wa.me/${n}" target="_blank" rel="noopener" aria-label="واتساب">${ic(I.wa,'#13857F',20)}</a>`:''}${S.isAdmin?trashBtn(`delAccount('${o.uid}')`,'حذف الحساب كامل'):''}</div>`};
+  return `<div class="top"><h1 style="margin:0;font-size:28px">${sanf?'أصحاب الصنف':'أصحاب الحلال'}</h1><div class="muted" style="margin-top:4px">${sanf?'أصحاب المرحان المشتركة في الصنف والمزاين':'أصحاب إعلانات سوق الحلال'}</div>
+  <div class="otabs"><a href="#owners-sanf" class="${sanf?'on':''}">أصحاب الصنف (${S.marahs.length})</a><a href="#owners-halal" class="${sanf?'':'on'}">أصحاب الحلال (${halalOwners(S.isAdmin).length})</a></div>
+  <label class="search">${ic(I.search,'#6B5A45',20)}<span class="sr">بحث</span><input id="ownq" type="search" placeholder="${sanf?'ابحث بالاسم أو المراح أو المنطقة':'ابحث بالاسم أو المدينة أو الصنف'}" value="${esc(S.ownQ||'')}"></label></div>
+  <main>${list.length?list.map(row).join(''):`<div class="empty">${sanf?'ما فيه أصحاب صنف للحين':'ما فيه أصحاب حلال للحين'}</div>`}
+  <a class="btn ${sanf?'btn-reg':'btn-dark'}" href="${sanf?'#register':'#newad'}">${sanf?'سجّل مراحك وصر من أصحاب الصنف':'أضف إعلانك وصر من أصحاب الحلال'}</a></main>`;
+}
+function viewSeller(uid){
+  const me=S.user&&S.user.uid===uid;const all=S.ads.filter(a=>a.uid===uid);const ads=me||S.isAdmin?all:all.filter(adLive);
+  const o=halalOwners(true).find(x=>x.uid===uid);const marah=S.marahs.find(m=>m.id===uid);
+  if(!o)return `<main><div class="head">${backBtn()}<h1>صاحب حلال</h1></div><div class="empty">${S.ads.length?'ما عنده إعلانات حالياً':'جاري التحميل…'}</div></main>`;
+  const n=waNum(o.phone);
+  return `<div class="top" style="display:flex;flex-direction:column;gap:8px">${backBtn()}
+  <div style="display:flex;align-items:center;gap:12px"><span class="oav" style="background:#B8862E;width:56px;height:56px">${ic(I.user,'#FFFFFF',28)}</span><div style="flex:1"><h1 style="margin:0;font-size:24px">${esc(o.name)}</h1><div class="muted">${esc(o.city)} — ${ads.length} إعلان</div></div>${S.isAdmin&&!me?trashBtn(`delAccount('${uid}')`,'حذف الحساب كامل'):''}</div>
+  ${marah?`<a class="link" href="#marah-${marah.id}">${ic(I.marah,'#7B2333',16)} عنده مراح في الصنف: ${esc(marah.name)}</a>`:''}</div>
+  <main>${n&&!me?`<div class="grid2"><a class="btn btn-line" target="_blank" rel="noopener" href="https://wa.me/${n}">${ic(I.wa,'#4A2E1A',18)}واتساب</a><a class="btn btn-line" href="tel:+${n}">${ic(I.phone,'#4A2E1A',18)}اتصال</a></div>`:''}
+  ${ads.length?ads.map(adCard).join(''):'<div class="empty">ما فيه إعلانات نشطة</div>'}</main>`;
+}
+async function wipeUser(uid){let skipped=0;const del=r=>r.delete().catch(()=>{skipped++});
+  const q=(c,f)=>db.collection(c).where(f,'==',uid).get().then(s=>s.docs).catch(()=>[]);
+  const [its,ads,reqs,aucs]=await Promise.all([q('items','marahId'),q('ads','uid'),q('requests','uid'),q('auctions','sellerId')]);
+  await Promise.all([...its,...ads,...reqs].map(d=>del(d.ref)));
+  for(const a of aucs){try{const b=await a.ref.collection('bids').get();await Promise.all(b.docs.map(x=>x.ref.delete()));await a.ref.delete()}catch(e){skipped++}}
+  if(S.isAdmin){const rc=await q('receipts','uid');await Promise.all(rc.map(d=>del(d.ref)))}
+  await db.collection('marahs').doc(uid).delete().catch(()=>{});
+  return skipped}
+async function delMarah(uid){const mine=S.user&&S.user.uid===uid;if(!confirm(mine?'تحذف مراحك وكل الحلال المعروض فيه؟ ما تقدر ترجعه.':'تحذف هذا المراح وكل حلاله؟'))return;
+  try{const its=await db.collection('items').where('marahId','==',uid).get();await Promise.all(its.docs.map(d=>d.ref.delete()));await db.collection('marahs').doc(uid).delete();toast('انحذف المراح');go(mine?'account':'marahs')}catch(e){toast('صار خطأ: '+(e.code||e.message))}}
+async function delAccount(uid){if(!S.isAdmin)return;const name=(S.allMarahs.find(m=>m.id===uid)||{}).ownerName||(halalOwners(true).find(o=>o.uid===uid)||{}).name||'هذا الحساب';
+  if(!confirm('تحذف حساب «'+name+'» كامل؟\nينحذف مراحه وحلاله وإعلاناته ومزاداته وإيصالاته.'))return;
+  toast('جاري الحذف…');const sk=await wipeUser(uid);toast(sk?'انحذف الحساب، وبقي '+sk+' عنصر ما انحذف':'انحذف الحساب ✓');if(/^#(seller|marah)-/.test(location.hash))go('owners-halal')}
+async function deleteMyAccount(){if(!S.user)return;
+  if(!confirm('متأكد تبغى تحذف حسابك؟\nينحذف مراحك وحلالك وإعلاناتك ومزاداتك المنتهية، وما تقدر ترجعها.'))return;
+  if(!confirm('تأكيد أخير: حذف الحساب نهائياً؟'))return;
+  toast('جاري حذف بياناتك…');const sk=await wipeUser(S.user.uid);
+  try{await auth.currentUser.delete()}catch(e){if(e.code==='auth/requires-recent-login'){try{await auth.currentUser.reauthenticateWithPopup(new firebase.auth.GoogleAuthProvider());await auth.currentUser.delete()}catch(e2){await auth.signOut()}}else{await auth.signOut()}}
+  go('home');setTimeout(()=>toast(sk?'انحذف حسابك. عندك مزاد مفتوح أو عليه رسوم ما انحذف، تواصل مع الإدارة':'انحذف حسابك وكل بياناتك ✓'),300)}
 
 /* ===================== البث المباشر (Agora) ===================== */
 const AGORA=()=>window.AGORA_APP_ID||'';
@@ -719,11 +800,15 @@ function render(){
   else if(h.startsWith('payad-')){html=viewPayAd(h.slice(6));tab='market'}
   else if(h==='oldrequests'){html=viewRequests();tab='market'}
   else if(h==='account'){html=viewAccount();tab='account'}
+  else if(h==='register'){html=viewRegister();tab='account'}
+  else if(h==='owners'||h==='owners-sanf'){html=viewOwners('sanf');tab='marahs'}
+  else if(h==='owners-halal'){html=viewOwners('halal');tab='market'}
+  else if(h.startsWith('seller-')){html=viewSeller(h.slice(7));tab='market'}
   else if(h==='admin'){html=viewAdmin();tab='admin'}
   else html=viewHome();
   // لا نعيد الرسم أثناء الكتابة في نموذج
   const ae=document.activeElement;
-  if(ae&&['INPUT','TEXTAREA','SELECT'].includes(ae.tagName)&&ae.type!=='file'&&v.contains(ae)&&ae.id!=='q'&&v._h===h)return;
+  if(ae&&['INPUT','TEXTAREA','SELECT'].includes(ae.tagName)&&ae.type!=='file'&&v.contains(ae)&&ae.id!=='q'&&ae.id!=='ownq'&&v._h===h)return;
   document.body.classList.toggle('wide',h.startsWith('auction-'));
   v._h=h;v.innerHTML=html;tabs(tab);bind();liveAttach();
 }
@@ -736,6 +821,8 @@ setTimeout(watchBids,0);
 
 /* ===================== الأحداث ===================== */
 function bind(){
+  const oq=document.getElementById('ownq');
+  if(oq)oq.addEventListener('input',e=>{S.ownQ=e.target.value;const p=e.target.selectionStart;document.getElementById('view')._h=null;render();const n=document.getElementById('ownq');n.focus();n.setSelectionRange(p,p)});
   const q=document.getElementById('q');
   if(q)q.addEventListener('input',e=>{S.q=e.target.value;const p=e.target.selectionStart;document.getElementById('view')._h=null;render();const n=document.getElementById('q');n.focus();n.setSelectionRange(p,p)});
   document.querySelectorAll('.chips .chip').forEach(b=>b.onclick=()=>{S.filter=b.dataset.b;document.getElementById('view')._h=null;render()});
@@ -772,7 +859,7 @@ function bind(){
   const adf=document.getElementById('adForm');
   if(adf)adf.onsubmit=async e=>{e.preventDefault();const f=new FormData(adf);const btn=adf.querySelector('button:not([type])');btn.disabled=true;btn.textContent='جاري النشر…';
     try{let photo='';const file=f.get('photo');if(file&&file.size)photo=await compress(file,700,.55);
-      const ref=await db.collection('ads').add({uid:S.user.uid,kind:f.get('kind'),animal:f.get('animal'),origin:f.get('origin'),breed:(f.get('breed')||'').trim(),type:f.get('type'),age:f.get('age')||'',count:Number(f.get('count')),price:f.get('price')?Number(f.get('price')):null,city:f.get('city').trim(),phone:f.get('phone').trim(),note:(f.get('note')||'').trim(),photo,status:'pending',receiptSent:false,createdAt:now(),expiresAt:0});
+      const ref=await db.collection('ads').add({uid:S.user.uid,name:(f.get('name')||'').trim(),kind:f.get('kind'),animal:f.get('animal'),origin:f.get('origin'),breed:(f.get('breed')||'').trim(),type:f.get('type'),age:f.get('age')||'',count:Number(f.get('count')),price:f.get('price')?Number(f.get('price')):null,city:f.get('city').trim(),phone:f.get('phone').trim(),note:(f.get('note')||'').trim(),photo,status:'pending',receiptSent:false,createdAt:now(),expiresAt:0});
       toast('انحفظ إعلانك — باقي الدفع');go('payad-'+ref.id)}catch(err){toast('صار خطأ: '+(err.code||err.message));btn.disabled=false;btn.textContent='التالي: الدفع'}};
   const rf=document.getElementById('reqForm');
   if(rf)rf.onsubmit=async e=>{e.preventDefault();const f=new FormData(rf);const btn=rf.querySelector('button');btn.disabled=true;
@@ -832,7 +919,7 @@ async function placeBid(id,amount){
       t.set(ref.collection('bids').doc(),{uid:S.user.uid,name:S.user.displayName||'',amount,createdAt:Date.now()});});
     toast('تمت مزايدتك ✓')}catch(e){toast(e.message&&!e.code?e.message:'ما تمت المزايدة — سعر أحد سبقك، جرّب مرة ثانية')}}
 function bidAction(id){const a=S.auctions.find(x=>x.id===id);if(!a)return;const st=aState(a);const entry=S.myEntries[id];
-  if(!S.user)return signIn();
+  if(!S.user)return needLogin('auction-'+id);
   if(S.user.uid===a.sellerId)return toast('ما تقدر تزايد على مزادك');
   if(!entry){const ef=document.getElementById('entryForm');if(ef)ef.scrollIntoView({behavior:'smooth',block:'center'});return toast('ادفع رسوم دخول المزاد أول')}
   if(entry.status!=='approved')return toast('تم إلغاء دخولك لهذا المزاد');
