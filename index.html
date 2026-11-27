@@ -12,7 +12,7 @@
 :root{--ink:#4A2E1A;--gold:#B8862E;--burg:#7B2333;--green:#2F5D3A;--sand:#F5EEDF;--paper:#FBF7EE;--line:#E4D9C4;--muted:#6B5A45;--teal:#13857F}
 *{box-sizing:border-box}
 body{margin:0;background:#E9E0CC;font-family:'Almarai',system-ui,sans-serif;font-size:16px;color:var(--ink)}
-.app{max-width:480px;margin:0 auto;min-height:100vh;background:var(--sand);display:flex;flex-direction:column}
+.app{max-width:480px;transition:max-width .2s;margin:0 auto;min-height:100vh;background:var(--sand);display:flex;flex-direction:column}
 h1,h2{font-weight:800;line-height:1.3}
 button,input,select,textarea{font:inherit}
 .top{background:var(--paper);border-bottom:1px solid var(--line);padding:16px 18px 18px}
@@ -69,6 +69,47 @@ a.link{color:var(--burg);font-weight:700;font-size:14px}
 .notice{background:#F3E6CF;color:var(--burg);font-size:13px;padding:10px 14px;border-radius:12px;line-height:1.7}
 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
 .loading{display:flex;align-items:center;justify-content:center;min-height:60vh;color:var(--muted)}
+
+body.wide .app,body.wide nav.tabs{max-width:1240px}
+.auc{gap:16px}
+.acard{background:#fff;border:1px solid var(--line);border-radius:20px;padding:16px;display:flex;flex-direction:column;gap:14px}
+.agrid{display:grid;grid-template-columns:1fr;gap:14px}
+.avideo{position:relative;aspect-ratio:16/10;border-radius:14px;overflow:hidden;background:#1d2b2b;order:-1}
+.avideo>img,.avideo>video,.avideo>iframe,.avideo>div{position:absolute;inset:0;width:100%;height:100%}
+.aplay{position:absolute;inset:0;margin:auto;width:64px;height:64px;border-radius:50%;border:0;background:rgba(0,0,0,.5);display:flex;align-items:center;justify-content:center;cursor:pointer}
+.aphotos{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+.athumb{position:relative;aspect-ratio:1;border-radius:12px;overflow:hidden;border:0;padding:0;background:var(--sand);cursor:pointer;min-height:0}
+.athumb img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block}
+.ainfo{display:flex;flex-direction:column;gap:12px}
+.achips{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.achip{background:#F7F3EA;border-radius:12px;padding:10px 12px;display:flex;flex-direction:column;gap:4px}
+.astats{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.abox{background:#F7F3EA;border-radius:14px;padding:12px;display:flex;flex-direction:column;gap:4px;text-align:center;align-items:center}
+.alabel{display:flex;align-items:center;gap:6px;font-weight:700;font-size:14px}
+.abig{font-size:26px;font-weight:800}
+.aclock{background:#0F5E40;color:#fff;grid-column:1/-1}
+.adigits{font-size:40px;font-weight:800;direction:ltr;letter-spacing:1px}
+.aunits{display:flex;gap:28px;font-size:12px;opacity:.85;direction:ltr}
+.aunits span:nth-child(1){order:1}.aunits span:nth-child(2){order:2}.aunits span:nth-child(3){order:3}
+.arow2{display:flex;flex-direction:column;gap:12px}
+.aaction{display:flex;flex-direction:column;gap:10px}
+.abid{min-height:58px;font-size:19px;font-weight:800;background:#0F5E40}
+.alast{align-items:stretch;text-align:right}
+.alist{display:flex;flex-direction:column;gap:6px}
+.aend{background:#EFEDE6;border:1px solid var(--line);border-radius:20px;padding:18px;display:flex;flex-direction:column;gap:16px}
+.acheck{width:64px;height:64px;border-radius:50%;background:#0F5E40;display:flex;align-items:center;justify-content:center;flex:none}
+@media(min-width:900px){
+ .agrid{grid-template-columns:minmax(0,1fr) minmax(0,1.1fr) minmax(0,1.6fr);align-items:start}
+ .avideo{order:0;aspect-ratio:auto;height:380px}
+ .aphotos{grid-template-columns:repeat(2,minmax(0,1fr));grid-template-rows:repeat(2,186px)}
+ .aphotos .athumb{aspect-ratio:auto;height:186px}
+ .astats{grid-template-columns:1fr 1fr 1.4fr 1fr 1fr}
+ .aclock{grid-column:auto}
+ .arow2{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr);align-items:start}
+ .alist{flex-direction:row;gap:18px;flex-wrap:wrap}
+ .aend{flex-direction:row;align-items:center;justify-content:space-between}
+ .aaction{order:2}
+}
 </style>
 </head>
 <body>
@@ -387,14 +428,18 @@ function viewPayAd(id){
   <label class="btn btn-reg" style="cursor:pointer">ارفع إيصال التحويل<input type="file" accept="image/*" id="adReceipt" data-ad="${a.id}" class="sr"></label>
   <a class="link" href="#myads" style="text-align:center">إعلاناتي</a></main>`;
 }
-const aOpen=a=>a.endsAt>now()&&a.status!=='cancelled';
+const aStart=a=>Number(a.startsAt||a.createdAt||0);
+const aState=a=>a.status==='cancelled'?'ended':now()<aStart(a)?'soon':now()<a.endsAt?'open':'ended';
+const aOpen=a=>aState(a)!=='ended';
+const aLive=a=>aState(a)==='open';
 function videoEmbed(u){u=String(u||'');let m=u.match(/(?:youtu\.be\/|[?&]v=|\/live\/|\/shorts\/|\/embed\/)([\w-]{11})/);if(m)return 'https://www.youtube.com/embed/'+m[1]+'?playsinline=1';m=u.match(/tiktok\.com\/.*\/video\/(\d+)/);if(m)return 'https://www.tiktok.com/embed/v2/'+m[1];return null}
 function left(ms){if(ms<=0)return 'انتهى';const s=Math.floor(ms/1000),d=Math.floor(s/86400),hh=Math.floor(s%86400/3600),mm=Math.floor(s%3600/60),ss=s%60;return (d?d+' يوم ':'')+String(hh).padStart(2,'0')+':'+String(mm).padStart(2,'0')+':'+String(ss).padStart(2,'0')}
 function maskName(n){n=String(n||'مزايد').trim().split(/\s+/)[0];return n.length>2?n.slice(0,2)+'***':n+'***'}
-function auctionCard(a){const open=aOpen(a);return `<a href="#auction-${a.id}" class="item" style="text-decoration:none;color:inherit">
-  <div class="row"><b style="font-size:17px">${esc(a.title)}</b>${a.live?'<span class="badge" style="background:#FDE2E2;color:#B42318">● لايف</span>':''}</div>
-  <div class="muted">${esc(a.marahName||'')} — ${esc(a.breed||'')}</div>
-  <div class="stats"><div><small>${a.bidsCount?'أعلى سعر':'سعر الافتتاح'}</small><b>${money(a.currentPrice)}</b></div><div><small>المزايدات</small><b>${a.bidsCount||0}</b></div><div><small>${open?'باقي':'الحالة'}</small><b data-ends="${a.endsAt}">${left(a.endsAt-now())}</b></div></div></a>`}
+function auctionCard(a){const st=aState(a);const cover=(a.photos&&a.photos[0])||'';return `<a href="#auction-${a.id}" class="item" style="text-decoration:none;color:inherit">
+  ${cover?`<img src="${esc(cover)}" alt="" style="max-height:180px">`:''}
+  <div class="row"><b style="font-size:17px">${esc(a.title)}</b>${st==='open'?'<span class="badge ok">● مزاد نشط</span>':st==='soon'?'<span class="badge warn">قريباً</span>':'<span class="badge off">منتهي</span>'}</div>
+  <div class="muted">${esc(a.marahName||'')} — ${esc(a.breed||'')}${a.live?' — <b style="color:#B42318">لايف</b>':''}</div>
+  <div class="stats"><div><small>${a.bidsCount?'أعلى مزايدة':'سعر الافتتاح'}</small><b>${money(a.currentPrice)}</b></div><div><small>المزايدات</small><b>${a.bidsCount||0}</b></div><div><small>${st==='soon'?'يبدأ بعد':st==='open'?'باقي':'الحالة'}</small><b data-ends="${st==='soon'?aStart(a):a.endsAt}">${left((st==='soon'?aStart(a):a.endsAt)-now())}</b></div></div></a>`}
 function viewAuctions(){
   const open=S.auctions.filter(aOpen),ended=S.auctions.filter(a=>!aOpen(a)).slice(0,10);
   const unpaid=S.user?S.auctions.filter(a=>a.sellerId===S.user.uid&&!aOpen(a)&&a.bidsCount&&!a.feePaid):[];
@@ -404,39 +449,63 @@ function viewAuctions(){
   ${canOpen?`<a class="btn btn-dark" style="min-height:52px;font-size:16px;font-weight:800" href="#newauction">${ic(I.plus,'#FFFFFF',20,2.2)}افتح مزاد لحلالك</a>`:unpaid.length?`<div class="notice">عندك رسوم بيع غير مدفوعة على مزاد «${esc(unpaid[0].title)}». <a class="link" href="#auction-${unpaid[0].id}">ادفعها</a> عشان تقدر تفتح مزاد جديد.</div>`:`<div class="notice">فتح المزاد متاح لأصحاب المرحان المشتركة. <a class="link" href="#account">سجّل مراحك</a></div>`}
   ${ended.length?'<h2 class="title">مزادات منتهية</h2>'+ended.map(auctionCard).join(''):''}</main>`;
 }
+function toLocalInput(ms){const d=new Date(ms-new Date().getTimezoneOffset()*60000);return d.toISOString().slice(0,16)}
+const CLD=()=>{const c=window.CLOUDINARY||{};return c.cloudName&&c.uploadPreset?c:null};
+async function cldUpload(file,kind){const c=CLD();const fd=new FormData();fd.append('file',file);fd.append('upload_preset',c.uploadPreset);fd.append('folder','mazayen');
+  const res=await fetch(`https://api.cloudinary.com/v1_1/${c.cloudName}/${kind}/upload`,{method:'POST',body:fd});const j=await res.json();if(!res.ok)throw new Error(j.error&&j.error.message||'فشل الرفع');return j.secure_url}
 function viewNewAuction(){
   if(!isLive(S.myMarah))return `<main><div class="head">${backBtn()}<h1>مزاد جديد</h1></div><div class="notice">فتح المزاد يحتاج اشتراك مراح مفعّل.</div><a class="btn btn-reg" href="#account">حسابي</a></main>`;
+  const c=CLD();const st=Math.ceil((now()+3600000)/900000)*900000;
   return `<main><div class="head">${backBtn()}<h1>مزاد جديد</h1></div><div class="muted">باسم: ${esc(S.myMarah.name)}</div>
   <form id="aucForm" style="display:flex;flex-direction:column;gap:14px">
-  <label class="f">عنوان المزاد<input name="title" required placeholder="مثال: فحل حري — بطل مزاين"></label>
-  <div class="grid2"><label class="f">الصنف<select name="breed">${opts([...LOCAL_SHEEP,...LOCAL_GOATS,...IMPORTED])}</select></label><label class="f">النوع<select name="type">${opts(TYPES)}</select></label>
+  <label class="f">عنوان المزاد<input name="title" required placeholder="مثال: فحل حري — مراح الشاطي" value="${esc(S.myMarah.name?'':'')}"></label>
+  <div class="grid2"><label class="f">الفئة (الصنف)<select name="breed">${opts([...LOCAL_SHEEP,...LOCAL_GOATS,...IMPORTED])}</select></label><label class="f">النوع<select name="type">${opts(TYPES)}</select></label>
+  <label class="f">الوزن (كجم)<input name="weight" type="number" min="1" inputmode="numeric" placeholder="مثال: 85"></label>
+  <label class="f">العمر التقريبي<input name="age" placeholder="مثال: بين 8 – 11 شهر"></label>
+  <label class="f">الموقع<input name="location" placeholder="مثال: القصيم" value="${esc(S.myMarah.region||'')}"></label>
+  <label class="f">الموسم<input name="season" placeholder="مثال: ربيع 2025"></label>
   <label class="f">سعر الافتتاح (ر.س)<input name="startPrice" type="number" min="1" inputmode="numeric" required placeholder="مثال: 5000"></label>
-  <label class="f">أقل زيادة (ر.س)<input name="minStep" type="number" min="1" inputmode="numeric" required value="100"></label></div>
-  <label class="f">مدة المزاد<select name="hours"><option value="1">ساعة</option><option value="3">3 ساعات</option><option value="6">6 ساعات</option><option value="12">12 ساعة</option><option value="24" selected>يوم</option><option value="48">يومين</option><option value="72">3 أيام</option><option value="168">أسبوع</option></select></label>
-  <label class="f">رابط الفيديو أو البث<input name="videoUrl" type="url" dir="ltr" required placeholder="رابط يوتيوب أو تيك توك"></label>
-  <label style="display:flex;align-items:center;gap:10px;font-size:15px;font-weight:700"><input type="checkbox" name="live" style="width:22px;height:22px">المزاد بث مباشر (لايف)</label>
-  <label class="f">وصف (اختياري)<textarea name="note" rows="3" placeholder="العمر، النسب، الجوائز…"></textarea></label>
-  <div class="notice">المزايدون يدفعون رسوم دخول ${entryFee()} ريال. الفيديو يكون رابط يوتيوب أو تيك توك (فيديو أو لايف).</div>
-  <div class="notice">رسوم البيع على صاحب المزاد: ${sellerPct()}% من سعر البيع النهائي، تُدفع بعد انتهاء المزاد إذا فيه مزايدات.</div>
+  <label class="f">أقل زيادة (ر.س)<input name="minStep" type="number" min="1" inputmode="numeric" required value="100"></label>
+  <label class="f">بداية المزاد<input name="startsAt" type="datetime-local" required value="${toLocalInput(st)}"></label>
+  <label class="f">نهاية المزاد<input name="endsAt" type="datetime-local" required value="${toLocalInput(st+3*3600000)}"></label></div>
+  <div class="card"><b>الفيديو والصور</b>
+  ${c?`<label class="f">فيديو قصير عن الصنف (حتى دقيقة)<input name="video" type="file" accept="video/*" style="padding-top:10px"></label>`:''}
+  <label class="f">${c?'أو رابط':'رابط الفيديو أو البث'} (يوتيوب أو تيك توك)<input name="videoUrl" type="url" dir="ltr" placeholder="https://youtu.be/…"></label>
+  <label class="f">أربع صور للصنف<input name="photos" type="file" accept="image/*" multiple required style="padding-top:10px"></label>
+  <div class="muted" style="font-size:12px">اختر 4 صور من زوايا مختلفة.${c?'':' الصور تتصغّر تلقائياً.'}</div>
+  <label style="display:flex;align-items:center;gap:10px;font-size:15px;font-weight:700"><input type="checkbox" name="live" style="width:22px;height:22px">فيه بث مباشر (لايف)</label></div>
+  <label class="f">وصف (اختياري)<textarea name="note" rows="3" placeholder="النسب، الجوائز…"></textarea></label>
+  <div class="notice">المزاد يبدأ ويقفل تلقائياً في الموعد المحدد بدون تمديد. المزايدون يدفعون ${entryFee()} ريال رسوم دخول، وعليك ${sellerPct()}% من سعر البيع.</div>
   <label style="display:flex;align-items:center;gap:10px;font-size:14px"><input type="checkbox" required style="width:20px;height:20px">أوافق على <a class="link" href="#terms" target="_blank">الشروط والأحكام</a></label>
-  <button class="btn btn-dark" style="min-height:54px;font-size:17px">افتح المزاد</button></form></main>`;
+  <button class="btn btn-dark" style="min-height:54px;font-size:17px">افتح المزاد</button><div id="aucMsg" class="muted" style="text-align:center"></div></form></main>`;
 }
+function clockParts(ms){if(ms<=0)return['00','00','00'];const s=Math.floor(ms/1000);return [Math.floor(s/3600),Math.floor(s%3600/60),s%60].map(x=>String(x).padStart(2,'0'))}
+function fmtDT(ms){const d=new Date(ms);return {day:d.toLocaleDateString('ar-SA-u-ca-gregory',{weekday:'long',day:'numeric',month:'long',year:'numeric'}),time:d.toLocaleTimeString('ar-SA',{hour:'2-digit',minute:'2-digit'})}}
+function ago(ms){const m=Math.max(1,Math.round((now()-ms)/60000));return m<60?'قبل '+m+' دقيقة':'قبل '+Math.round(m/60)+' ساعة'}
+function mediaMain(a){const sel=S.aucSel&&S.aucSel.id===a.id?S.aucSel.i:-1;const photos=a.photos||[];
+  if(sel>=0&&photos[sel])return `<img src="${esc(photos[sel])}" alt="صورة الصنف" style="width:100%;height:100%;object-fit:cover;display:block">`;
+  if(a.videoFile)return `<video src="${esc(a.videoFile)}" controls playsinline preload="metadata" ${photos[0]?`poster="${esc(photos[0])}"`:''} style="width:100%;height:100%;object-fit:cover;display:block;background:#000"></video>`;
+  const emb=videoEmbed(a.videoUrl);if(emb)return `<iframe title="فيديو المزاد" src="${emb}" style="width:100%;height:100%;border:0;display:block" allow="autoplay; encrypted-media; picture-in-picture" allowfullscreen></iframe>`;
+  return photos[0]?`<img src="${esc(photos[0])}" alt="" style="width:100%;height:100%;object-fit:cover">`:`<div style="display:flex;align-items:center;justify-content:center;height:100%;color:#fff">لا يوجد فيديو</div>`}
+function chip(icon,label,val){return val?`<div class="achip"><div style="display:flex;align-items:center;gap:6px;color:var(--muted);font-size:13px">${ic(icon,'#13857F',18)}${label}</div><b>${esc(val)}</b></div>`:''}
 function viewAuction(id){
   const a=S.auctions.find(x=>x.id===id);
   if(!a)return `<main><div class="head">${backBtn()}<h1>المزاد</h1></div><div class="empty">${S.auctions.length?'المزاد غير موجود':'جاري التحميل…'}</div></main>`;
-  const open=aOpen(a),emb=videoEmbed(a.videoUrl),mine=S.user&&S.user.uid===a.sellerId,iWin=S.user&&a.currentBidder===S.user.uid;
-  const entry=S.myEntries[a.id];const b=bank();
+  const st=aState(a),mine=S.user&&S.user.uid===a.sellerId,iWin=S.user&&a.currentBidder===S.user.uid;
+  const entry=S.myEntries[a.id];const b=bank();const photos=(a.photos||[]).slice(0,4);
+  const target=st==='soon'?aStart(a):a.endsAt;const [hh,mm,ss]=clockParts(target-now());
+  const s1=fmtDT(aStart(a)),s2=fmtDT(a.endsAt);
+  const IC={tag:'<path d="M20.6 13.4 13.4 20.6a2 2 0 0 1-2.8 0L3 13V3h10l7.6 7.6a2 2 0 0 1 0 2.8z"/><circle cx="7.5" cy="7.5" r="1.5"/>',scale:'<path d="M12 3v18M5 7h14M5 7l-3 7a4 4 0 0 0 6 0zM19 7l-3 7a4 4 0 0 0 6 0z"/>',cal:'<rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/>',clock:'<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',coins:'<ellipse cx="12" cy="6" rx="7" ry="3"/><path d="M5 6v6c0 1.7 3.1 3 7 3s7-1.3 7-3V6M5 12v6c0 1.7 3.1 3 7 3s7-1.3 7-3v-6"/>',chart:'<path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/>',info:'<circle cx="12" cy="12" r="9"/><path d="M12 16v-4M12 8h.01"/>',chat:'<path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/>'};
+  // action area
   let action='';
-  if(!open){
-    action=a.bidsCount?`<div class="card" style="background:var(--teal);color:#fff;border:0"><b style="font-size:18px">انتهى المزاد</b><div>الفائز: ${iWin?'أنت 🎉':esc(maskName(a.currentBidderName))} بسعر ${money(a.currentPrice)}</div></div>`:`<div class="notice">انتهى المزاد بدون مزايدات.</div>`;
-    if(iWin){const s=S.marahs.find(m=>m.id===a.sellerId);const n=s&&waNum(s.phone);if(n)action+=`<a class="btn btn-dark" target="_blank" rel="noopener" href="https://wa.me/${n}?text=${encodeURIComponent('السلام عليكم، فزت بمزاد «'+a.title+'» في مزاين الحلال بسعر '+a.currentPrice+' ريال')}">${ic(I.wa,'#FFFFFF',18)}تواصل مع البائع</a>`}
+  if(st==='ended'){
     if(mine&&a.bidsCount)action+=a.feePaid?`<div class="badge ok" style="align-self:flex-start">رسوم البيع مدفوعة ✓</div>`:`<div class="card"><b>رسوم البيع: ${money(sellerFee(a))}</b><div class="muted">${sellerPct()}% من سعر البيع ${money(a.currentPrice)}. حوّلها على الحساب وارفع الإيصال.</div>
       <div class="row muted"><span>البنك</span><b style="color:var(--ink)">${esc(b.name)}</b></div><div class="row muted"><span>الآيبان</span><b style="color:var(--ink);direction:ltr">${esc(b.iban)}</b></div>
       ${a.feeReceiptSent?'<div class="notice">استلمنا الإيصال، بانتظار المراجعة.</div>':''}
       <label class="btn btn-reg" style="cursor:pointer">ارفع إيصال رسوم البيع<input type="file" accept="image/*" id="feeReceipt" data-a="${a.id}" class="sr"></label></div>`;
-    if(mine&&a.bidsCount)action+=`<button class="btn btn-dark" onclick="winnerContact('${a.id}')">بيانات الفائز للتواصل</button><div id="winnerBox"></div>`;
-  }else if(!S.user)action=`<button class="btn btn-dark" onclick="signIn()">سجّل دخولك للمزايدة</button>`;
-  else if(mine)action=`<div class="notice">هذا مزادك. تقدر تتابع المزايدات هنا لحظة بلحظة.</div>`;
+    if(mine&&a.bidsCount)action+=`<button class="btn btn-line" onclick="winnerContact('${a.id}')">بيانات الفائز للتواصل</button><div id="winnerBox"></div>`;
+  }else if(!S.user)action=`<button class="btn btn-dark abid" onclick="signIn()">سجّل دخولك للمزايدة</button>`;
+  else if(mine)action=`<div class="notice">هذا مزادك. تتابع المزايدات هنا لحظة بلحظة.</div>`;
   else if(!entry)action=`<form id="entryForm" class="card"><b>رسوم دخول المزاد: ${entryFee()} ريال (غير مستردة)</b>
     <div class="row muted"><span>البنك</span><b style="color:var(--ink)">${esc(b.name)}</b></div><div class="row muted"><span>صاحب الحساب</span><b style="color:var(--ink)">${esc(b.holder)}</b></div><div class="row muted"><span>الآيبان</span><b style="color:var(--ink);direction:ltr">${esc(b.iban)}</b></div>
     <button type="button" class="btn btn-line btn-sm" style="align-self:flex-start" onclick="copyIban()">نسخ الآيبان</button>
@@ -444,34 +513,50 @@ function viewAuction(id){
     <label class="f">صورة إيصال التحويل<input name="receipt" type="file" accept="image/*" required style="padding-top:10px"></label>
     <label style="display:flex;align-items:center;gap:10px;font-size:14px"><input type="checkbox" required style="width:20px;height:20px">أوافق إن الرسوم غير مستردة وعلى <a class="link" href="#terms" target="_blank">الشروط والأحكام</a></label>
     <button class="btn btn-dark">إرسال طلب الدخول</button></form>`;
-  else if(entry.status!=='approved')action=`<div class="notice">استلمنا طلب دخولك، وبتقدر تزايد بعد مراجعة الإيصال.</div>`;
-  else{const nx=Number(a.currentPrice)+(a.bidsCount?Number(a.minStep):0);
-    action=`<div class="card"><b>زايد الحين</b><div class="grid2">${[1,2,5,10].map(k=>{const v=Number(a.currentPrice)+Number(a.minStep)*k;return `<button class="btn btn-line" onclick="placeBid('${a.id}',${v})">${money(v)}</button>`}).join('')}</div>
+  else if(entry.status!=='approved')action=`<div class="notice">استلمنا طلب دخولك، وتقدر تزايد بعد مراجعة الإيصال.</div>`;
+  else if(st==='soon')action=`<div class="notice">دخولك مقبول ✓ المزايدة تفتح ${s1.day} الساعة ${s1.time}.</div>`;
+  else{const nx=Number(a.currentPrice)+Number(a.minStep);
+    action=`<button class="btn btn-dark abid" onclick="placeBid('${a.id}',${nx})">${ic(I.gavel,'#FFFFFF',24)}المزايدة الآن — ${money(nx)}</button>
+    <div class="seg">${[2,5,10].map(k=>{const v=Number(a.currentPrice)+Number(a.minStep)*k;return `<button class="btn btn-line btn-sm" onclick="placeBid('${a.id}',${v})">${money(v)}</button>`}).join('')}</div>
     <form id="bidForm" style="display:flex;gap:8px"><input name="amount" type="number" inputmode="numeric" min="${nx}" placeholder="مبلغ آخر" style="flex:1;height:46px;border-radius:12px;border:1px solid #D9CDB6;padding:0 12px;font:inherit"><button class="btn btn-dark" style="width:auto;padding:0 18px">زايد</button></form>
-    ${iWin?'<div class="badge ok" style="align-self:flex-start">أنت صاحب أعلى سعر</div>':''}</div>`}
-  return `<main><div class="head">${backBtn()}<h1 style="font-size:22px">${esc(a.title)}</h1></div>
-  ${emb?`<div class="card" style="padding:0;overflow:hidden"><iframe title="فيديو المزاد" src="${emb}" style="width:100%;aspect-ratio:${/tiktok/.test(emb)?'9/16':'16/9'};border:0;display:block" allow="autoplay; encrypted-media; picture-in-picture" allowfullscreen></iframe></div>`:''}
-  <div class="grid2"><a class="btn btn-line" href="${esc(a.videoUrl)}" target="_blank" rel="noopener">${ic(I.play,'#4A2E1A',18)}${a.live?'البث المباشر':'الفيديو'}</a>${shareBtn('مزاد: '+a.title+' — '+(a.marahName||'')+' | مزاين الحلال','auction-'+a.id)}</div>
-  <div class="muted">${esc(a.marahName||'')} — ${esc(a.breed||'')} ${esc(a.type||'')}${a.live?' — <b style="color:#B42318">● لايف</b>':''}</div>
-  ${a.note?`<div class="muted">${esc(a.note)}</div>`:''}
-  <div class="stats"><div><small>${a.bidsCount?'أعلى سعر':'سعر الافتتاح'}</small><b style="font-size:18px">${money(a.currentPrice)}</b></div><div><small>أقل زيادة</small><b>${money(a.minStep)}</b></div><div><small>${open?'باقي':'الحالة'}</small><b data-ends="${a.endsAt}">${left(a.endsAt-now())}</b></div></div>
-  ${action}
-  <h2 class="title">المزايدات (${a.bidsCount||0})</h2>
-  ${S.bids.length?S.bids.map((x,i)=>`<div class="item" style="flex-direction:row;align-items:center;justify-content:space-between"><span>${i===0?'🥇 ':''}${S.user&&x.uid===S.user.uid?'أنت':esc(maskName(x.name))}</span><b>${money(x.amount)}</b></div>`).join(''):'<div class="empty">ما فيه مزايدات للحين</div>'}
-  <div class="muted" style="font-size:12px">رسوم الدخول ${entryFee()} ريال غير مستردة. الاتفاق على التسليم والدفع يكون بين البائع والفائز. <a class="link" href="#terms">الشروط والأحكام</a></div></main>`;
+    ${iWin?'<div class="badge ok" style="align-self:flex-start">أنت صاحب أعلى مزايدة</div>':''}`}
+  const seller=S.marahs.find(m=>m.id===a.sellerId);const sn=seller&&waNum(seller.phone);
+  const endBanner=st==='ended'?`<div class="aend">
+    <div style="display:flex;align-items:center;gap:14px"><div class="acheck">${ic(I.check,'#FFFFFF',30,3)}</div><div><b style="font-size:22px">انتهى المزاد</b><div class="muted" style="font-size:13px">يمكن التواصل مع صاحب الصنف من خلال المنصة</div></div></div>
+    <div style="text-align:center"><b style="font-size:20px;color:#0F5E40">${a.bidsCount?'أعلى مزايدة: '+money(a.currentPrice):'بدون مزايدات'}</b>${a.bidsCount?`<div style="font-weight:700">المزايد الفائز: ${iWin?'أنت':esc(maskName(a.currentBidderName))}</div>`:''}</div>
+    <div style="display:flex;flex-direction:column;gap:6px;align-items:stretch">${iWin&&sn?`<a class="btn btn-dark" target="_blank" rel="noopener" href="https://wa.me/${sn}?text=${encodeURIComponent('السلام عليكم، فزت بمزاد «'+a.title+'» في مزاين الحلال بسعر '+a.currentPrice+' ريال')}">${ic(IC.chat,'#FFFFFF',20)}التواصل مع صاحب الصنف</a>`:`<span class="btn btn-dark" style="opacity:.55;cursor:default">${ic(IC.chat,'#FFFFFF',20)}التواصل مع صاحب الصنف</span>`}<span class="muted" style="font-size:12px;text-align:center">${ic(IC.info,'#13857F',14)} متاح فقط لصاحب أعلى مزايدة</span></div></div>`:'';
+  return `<main class="auc">
+  <div class="head">${backBtn()}<span class="muted">المزاد</span><span style="flex:1"></span>${shareBtn('مزاد: '+a.title+' — '+(a.marahName||'')+' | مزاين الحلال','auction-'+a.id,true)}</div>
+  <section class="acard agrid">
+    <div class="ainfo">
+      <span class="badge ${st==='open'?'ok':st==='soon'?'warn':'off'}" style="align-self:flex-start">${st==='open'?'● مزاد نشط':st==='soon'?'قريباً':'منتهي'}${a.live?' — لايف':''}</span>
+      <h1 style="margin:0;font-size:26px">${esc(a.title)}</h1>
+      <div class="achips">${chip(IC.tag,'الفئة',a.breed)}${chip(IC.scale,'الوزن',a.weight?a.weight+' كجم':'')}${chip(I.pin,'الموقع',a.location||(seller&&seller.region)||'')}${chip(IC.cal,'الموسم',a.season)}${chip(IC.cal,'العمر التقريبي',a.age)}${chip(IC.tag,'النوع',a.type)}</div>
+      ${a.note?`<div class="muted" style="font-size:13px">${esc(a.note)}</div>`:''}
+      ${a.live&&a.videoUrl?`<a class="btn btn-line btn-sm" href="${esc(a.videoUrl)}" target="_blank" rel="noopener" style="align-self:flex-start">${ic(I.play,'#4A2E1A',16)}البث المباشر</a>`:''}
+    </div>
+    <div class="aphotos">${[0,1,2,3].map(i=>photos[i]?`<button class="athumb" onclick="pickMedia('${a.id}',${i})" aria-label="صورة ${i+1}"><img src="${esc(photos[i])}" alt=""></button>`:`<div class="athumb empty"></div>`).join('')}</div>
+    <div class="avideo">${mediaMain(a)}${S.aucSel&&S.aucSel.id===a.id&&S.aucSel.i>=0&&(a.videoFile||a.videoUrl)?`<button class="aplay" onclick="pickMedia('${a.id}',-1)" aria-label="عرض الفيديو">${ic(I.play,'#FFFFFF',26)}</button>`:''}</div>
+  </section>
+  <section class="acard">
+    <div class="astats">
+      <div class="abox"><div class="alabel">${ic(IC.cal,'#13857F',18)}بداية المزاد</div><div>${s1.day}</div><b>${s1.time}</b></div>
+      <div class="abox"><div class="alabel">${ic(IC.cal,'#13857F',18)}نهاية المزاد</div><div>${s2.day}</div><b>${s2.time}</b></div>
+      <div class="abox aclock"><div class="alabel" style="color:#fff">${ic(IC.clock,'#FFFFFF',18)}${st==='soon'?'يبدأ المزاد بعد':st==='open'?'الوقت المتبقي للمزاد':'انتهى المزاد'}</div>
+        <div class="adigits" data-clock="${st==='ended'?0:target}"><span>${hh}</span>:<span>${mm}</span>:<span>${ss}</span></div><div class="aunits"><span>ساعة</span><span>دقيقة</span><span>ثانية</span></div></div>
+      <div class="abox"><div class="alabel">${ic(IC.coins,'#13857F',18)}${a.bidsCount?'أعلى مزايدة':'سعر الافتتاح'}</div><b class="abig">${money(a.currentPrice)}</b></div>
+      <div class="abox"><div class="alabel">${ic(I.gavel,'#13857F',18)}عدد المزايدات</div><b class="abig">${a.bidsCount||0}</b></div>
+    </div>
+    <div class="arow2">
+      <div class="aaction">${action}<div class="muted" style="font-size:13px;display:flex;align-items:center;gap:6px">${ic(IC.info,'#4A2E1A',16)}ينتهي المزاد في الموعد المحدد دون تمديد</div></div>
+      <div class="abox alast"><div class="alabel">${ic(IC.chart,'#13857F',18)}آخر المزايدات</div>
+        <div class="alist">${S.bids.length?S.bids.slice(0,5).map(x=>`<div><b>${money(x.amount)}</b> <span class="muted" style="font-size:12px">${S.user&&x.uid===S.user.uid?'أنت':esc(maskName(x.name))} · ${x.createdAt?ago(x.createdAt):''}</span></div>`).join(''):'<span class="muted">ما فيه مزايدات للحين</span>'}</div></div>
+    </div>
+  </section>
+  ${endBanner}
+  <div class="muted" style="font-size:12px">رسوم الدخول ${entryFee()} ريال غير مستردة. الاتفاق على التسليم والدفع بين صاحب الصنف والفائز. <a class="link" href="#terms">الشروط والأحكام</a></div></main>`;
 }
-function viewTerms(){
-  const sec=(t,items)=>`<div class="card"><b style="font-size:17px">${t}</b>${items.map(x=>`<div style="line-height:1.9">• ${x}</div>`).join('')}</div>`;
-  return `<main><div class="head">${backBtn()}<h1>الشروط والأحكام</h1></div>
-  <div class="muted">باستخدامك لمنصة «مزاين الحلال» توافق على الشروط التالية:</div>
-  ${sec('طبيعة المنصة',['«مزاين الحلال» منصة إعلانية تعرض المرحان وإعلانات الحلال والمزادات، وتسهّل التواصل بين البائع والمشتري.','المنصة ليست طرفاً في أي عملية بيع أو شراء، ولا تستلم قيمة الحلال نيابةً عن أحد.'])}
-  ${sec('إخلاء المسؤولية',['<b>الموقع غير مسؤول عن أي خلاف ينشأ بين أصحاب الحلال</b>، ولا عن تمام البيع من عدمه، ويرجع ذلك للتواصل بين الطرفين فيما بعد.','صحة البيانات والصور والفيديو والأسعار والأوصاف والنسب مسؤولية صاحب الإعلان أو المزاد وحده.','ننصح بمعاينة الحلال والتأكد منه قبل الدفع أو الاستلام.'])}
-  ${sec('الرسوم',[`اشتراك المرحان: ${price()} ريال شهرياً.`,`إعلان سوق الحلال: ${adPrice()} ريال لمدة ${AD_DAYS} يوم.`,`دخول المزاد للمزايدين: ${entryFee()} ريال لكل مزاد.`,`رسوم البيع على صاحب المزاد: ${sellerPct()}% من سعر البيع النهائي، تُدفع بعد انتهاء المزاد إذا وُجدت مزايدات، ولا يُفتح له مزاد جديد قبل سدادها.`,'<b>جميع الرسوم غير مستردة</b>، ويتم الدفع بتحويل بنكي ورفع الإيصال، ويُفعّل الطلب بعد المراجعة.'])}
-  ${sec('المزاد',['الفائز صاحب أعلى سعر عند انتهاء وقت المزاد.','المزايدة التزام من المزايد بالشراء بالسعر الذي قدّمه، والمزايدات الوهمية تعرّض صاحبها للإيقاف.','الاتفاق على الدفع والتسليم والنقل يكون بين البائع والفائز مباشرة.'])}
-  ${sec('المحتوى',['يُمنع نشر إعلانات وهمية أو مضللة أو مخالفة للأنظمة.','للإدارة حذف أي إعلان أو مزاد أو حساب مخالف دون استرداد الرسوم.'])}
-  ${sec('الخصوصية',['رقم الجوال الذي تضيفه في المراح أو الإعلان يظهر للمستخدمين لغرض التواصل.','رقم جوال المزايد يظهر للبائع فقط إذا فاز بالمزاد.'])}
-  ${sec('تعديل الشروط',['يحق للإدارة تعديل هذه الشروط والرسوم في أي وقت، ويسري التعديل من تاريخ نشره.'])}</main>`;
-}
+function pickMedia(id,i){S.aucSel={id,i};document.getElementById('view')._h=null;render()}
 function viewRequests(){
   const live=isLive(S.myMarah);
   const form=S.user?`<form id="reqForm" class="card"><b>أضف طلب شراء</b>
@@ -546,13 +631,14 @@ function render(){
   // لا نعيد الرسم أثناء الكتابة في نموذج
   const ae=document.activeElement;
   if(ae&&['INPUT','TEXTAREA','SELECT'].includes(ae.tagName)&&ae.type!=='file'&&v.contains(ae)&&ae.id!=='q'&&v._h===h)return;
+  document.body.classList.toggle('wide',h.startsWith('auction-'));
   v._h=h;v.innerHTML=html;tabs(tab);bind();
 }
 let unsubBids=null,bidsFor=null;
 function watchBids(){const h=(location.hash||'').slice(1);const id=h.startsWith('auction-')?h.slice(8):null;if(id===bidsFor)return;if(unsubBids){unsubBids();unsubBids=null}S.bids=[];bidsFor=id;
   if(id&&READY)unsubBids=db.collection('auctions').doc(id).collection('bids').orderBy('amount','desc').limit(20).onSnapshot(s=>{S.bids=s.docs.map(d=>d.data());render()},e=>console.log(e))}
 window.addEventListener('hashchange',()=>{const v=document.getElementById('view');v._h=null;watchBids();render();window.scrollTo(0,0)});
-setInterval(()=>{document.querySelectorAll('[data-ends]').forEach(el=>{el.textContent=left(Number(el.dataset.ends)-now())})},1000);
+setInterval(()=>{document.querySelectorAll('[data-ends]').forEach(el=>{el.textContent=left(Number(el.dataset.ends)-now())});document.querySelectorAll('[data-clock]').forEach(el=>{const t=Number(el.dataset.clock);const p=clockParts(t-now());el.innerHTML=`<span>${p[0]}</span>:<span>${p[1]}</span>:<span>${p[2]}</span>`;if(t&&t<=now()&&!el._done){el._done=1;setTimeout(()=>{document.getElementById('view')._h=null;render()},800)}})},1000);
 setTimeout(watchBids,0);
 
 /* ===================== الأحداث ===================== */
@@ -606,11 +692,26 @@ function bind(){
     try{const image=await compress(ar.files[0],1200,.6);await db.collection('receipts').add({uid:S.user.uid,adId:id,kindOf:'ad',marahName:'إعلان: '+(a.kind==='بيع'?'للبيع ':'للشراء ')+a.count+' '+a.animal+' '+(a.breed||'')+' — '+a.city,image,status:'new',createdAt:now()});
       await db.collection('ads').doc(id).update({receiptSent:true});toast('استلمنا الإيصال — ينشر الإعلان بعد المراجعة')}catch(err){toast('صار خطأ: '+(err.code||err.message))}};
   const auf=document.getElementById('aucForm');
-  if(auf)auf.onsubmit=async e=>{e.preventDefault();const f=new FormData(auf);const btn=auf.querySelector('button');
-    const url=f.get('videoUrl').trim();if(!/youtube\.com|youtu\.be|tiktok\.com/.test(url)){toast('الرابط لازم يكون من يوتيوب أو تيك توك');return}
+  if(auf)auf.onsubmit=async e=>{e.preventDefault();const f=new FormData(auf);const btn=auf.querySelector('button:not([type])');const msg=document.getElementById('aucMsg');
+    const url=(f.get('videoUrl')||'').trim();const vfile=f.get('video');const files=[...auf.photos.files].slice(0,4);
+    if(url&&!/youtube\.com|youtu\.be|tiktok\.com/.test(url)){toast('الرابط لازم يكون من يوتيوب أو تيك توك');return}
+    if(!url&&!(vfile&&vfile.size)){toast('أضف فيديو أو رابط');return}
+    if(files.length<4){toast('اختر 4 صور');return}
+    const startsAt=new Date(f.get('startsAt')).getTime(),endsAt=new Date(f.get('endsAt')).getTime();
+    if(!(endsAt>startsAt)){toast('وقت النهاية لازم يكون بعد البداية');return}
+    if(endsAt<now()+600000){toast('وقت النهاية لازم يكون بعد 10 دقائق على الأقل');return}
+    if(vfile&&vfile.size>95*1024*1024){toast('الفيديو كبير، خلّه أقل من 95 ميجا');return}
     btn.disabled=true;const sp=Number(f.get('startPrice'));
-    try{const ref=await db.collection('auctions').add({sellerId:S.user.uid,marahName:S.myMarah.name,title:f.get('title').trim(),breed:f.get('breed'),type:f.get('type'),startPrice:sp,currentPrice:sp,minStep:Number(f.get('minStep'))||100,currentBidder:'',currentBidderName:'',bidsCount:0,videoUrl:url,live:!!f.get('live'),note:(f.get('note')||'').trim(),status:'open',createdAt:now(),endsAt:now()+Number(f.get('hours'))*3600000});
-      toast('انفتح المزاد');go('auction-'+ref.id)}catch(err){toast('صار خطأ: '+(err.code||err.message));btn.disabled=false}};
+    try{let photos=[],videoFile='';
+      if(CLD()){msg.textContent='جاري رفع الصور…';for(const p of files)photos.push(await cldUpload(p,'image'));
+        if(vfile&&vfile.size){msg.textContent='جاري رفع الفيديو… لا تقفل الصفحة';videoFile=await cldUpload(vfile,'video')}}
+      else{msg.textContent='جاري تجهيز الصور…';for(const p of files)photos.push(await compress(p,560,.5))}
+      msg.textContent='جاري فتح المزاد…';
+      const ref=await db.collection('auctions').add({sellerId:S.user.uid,marahName:S.myMarah.name,title:f.get('title').trim(),breed:f.get('breed'),type:f.get('type'),
+        weight:f.get('weight')?Number(f.get('weight')):null,age:(f.get('age')||'').trim(),location:(f.get('location')||'').trim(),season:(f.get('season')||'').trim(),
+        startPrice:sp,currentPrice:sp,minStep:Number(f.get('minStep'))||100,currentBidder:'',currentBidderName:'',bidsCount:0,
+        videoUrl:url,videoFile,photos,live:!!f.get('live'),note:(f.get('note')||'').trim(),status:'open',createdAt:now(),startsAt,endsAt});
+      toast('انفتح المزاد');go('auction-'+ref.id)}catch(err){msg.textContent='';toast('صار خطأ: '+(err.code||err.message));btn.disabled=false}};
   const enf=document.getElementById('entryForm');
   if(enf)enf.onsubmit=async e=>{e.preventDefault();const f=new FormData(enf);const btn=enf.querySelector('button:not([type])');btn.disabled=true;btn.textContent='جاري الإرسال…';
     const aid=(location.hash||'').slice(9);const a=S.auctions.find(x=>x.id===aid);
@@ -634,7 +735,7 @@ async function placeBid(id,amount){
   if(!confirm('تأكيد المزايدة بمبلغ '+amount+' ريال؟'))return;
   const ref=db.collection('auctions').doc(id);
   try{await db.runTransaction(async t=>{const d=await t.get(ref);const a=d.data();
-      if(!(a.endsAt>Date.now()))throw new Error('المزاد انتهى');
+      if(!(a.endsAt>Date.now()))throw new Error('المزاد انتهى');if(Date.now()<Number(a.startsAt||0))throw new Error('المزاد ما بدأ للحين');
       const min=Number(a.currentPrice)+Number(a.minStep);if(amount<min)throw new Error('أقل مبلغ الحين '+min+' ريال');
       t.update(ref,{currentPrice:amount,currentBidder:S.user.uid,currentBidderName:S.user.displayName||'',bidsCount:(a.bidsCount||0)+1});
       t.set(ref.collection('bids').doc(),{uid:S.user.uid,name:S.user.displayName||'',amount,createdAt:Date.now()});});
