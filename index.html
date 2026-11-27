@@ -85,6 +85,7 @@ body.wide .app,body.wide nav.tabs{max-width:1240px}
 .livebar .lstop{background:#D92D20}
 .livecta{position:absolute;inset:0;z-index:2;border:0;background:rgba(0,0,0,.45);color:#fff;font:inherit;font-weight:800;font-size:18px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;cursor:pointer}
 .livemsg{position:absolute;inset:0;z-index:2;display:flex;align-items:center;justify-content:center;color:#fff;font-weight:700;text-align:center;padding:20px;background:rgba(0,0,0,.55)}
+.rtrash{width:42px;height:42px;flex:0 0 42px;border-radius:50%;border:0;background:#D92D20;display:inline-flex;align-items:center;justify-content:center;cursor:pointer;box-shadow:0 2px 8px rgba(217,45,32,.35)}.rtrash:active{transform:scale(.92)}
 .aplay{position:absolute;inset:0;margin:auto;width:64px;height:64px;border-radius:50%;border:0;background:rgba(0,0,0,.5);display:flex;align-items:center;justify-content:center;cursor:pointer}
 .aphotos{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
 .athumb{position:relative;aspect-ratio:1;border-radius:12px;overflow:hidden;border:0;padding:0;background:var(--sand);cursor:pointer;min-height:0}
@@ -379,7 +380,7 @@ function adCard(a){
   ${a.note?`<div class="muted">${esc(a.note)}</div>`:''}
   ${adLive(a)?shareBtn(kindLbl+': '+a.count+' '+a.animal+' '+(a.breed||'')+' — '+a.city+' | مزاين الحلال','ad-'+a.id,true):''}
   ${n&&!mine?`<div class="grid2"><a class="btn btn-line" target="_blank" rel="noopener" href="https://wa.me/${n}?text=${encodeURIComponent('السلام عليكم، بخصوص إعلانك في مزاين الحلال: '+(sell?'للبيع':'للشراء')+' '+a.count+' '+a.animal+' '+(a.breed||''))}">${ic(I.wa,'#4A2E1A',18)}واتساب</a><a class="btn btn-line" href="tel:+${n}">${ic(I.phone,'#4A2E1A',18)}اتصال</a></div>`:''}
-  ${mine||S.isAdmin?`<div class="seg">${mine&&!adLive(a)?`<a class="btn btn-reg btn-sm" href="#payad-${a.id}">${a.status==='pending'?'ادفع '+adPrice()+' ريال وارفع الإيصال':'تجديد — '+adPrice()+' ريال'}</a>`:''}<button class="btn btn-red btn-sm" onclick="delAd('${a.id}')">حذف</button><span class="muted" style="align-self:center;font-size:12px">${adLive(a)?'باقي '+left+' يوم':a.status==='pending'?(a.receiptSent?'بانتظار المراجعة':'بانتظار الدفع'):'منتهي'}</span></div>`:''}</div>`;
+  ${mine||S.isAdmin?`<div class="seg">${mine&&!adLive(a)?`<a class="btn btn-reg btn-sm" href="#payad-${a.id}">${a.status==='pending'?'ادفع '+adPrice()+' ريال وارفع الإيصال':'تجديد — '+adPrice()+' ريال'}</a>`:''}${trashBtn(`delAd('${a.id}')`,'حذف الإعلان')}<span class="muted" style="align-self:center;font-size:12px">${adLive(a)?'باقي '+left+' يوم':a.status==='pending'?(a.receiptSent?'بانتظار المراجعة':'بانتظار الدفع'):'منتهي'}</span></div>`:''}</div>`;
 }
 function breedGroup(title,list){return `<div style="display:flex;flex-direction:column;gap:8px"><span class="muted" style="font-size:13px;font-weight:700">${title}</span><div class="seg">${list.map(b=>`<button class="chip mkb ${S.mkBreed===b?'on':''}" data-v="${b}">${b}</button>`).join('')}</div></div>`}
 function viewMarket(){
@@ -451,7 +452,8 @@ function auctionCard(a){const st=aState(a);const cover=(a.photos&&a.photos[0])||
   <div class="muted">${esc(a.marahName||'')} — ${esc(a.breed||'')}${a.liveOn&&aOpen(a)?' — <b style="color:#D92D20">● بث مباشر الآن</b>':a.live?' — <b style="color:#B42318">لايف</b>':''}</div>
   <div class="stats"><div><small>${a.bidsCount?'أعلى مزايدة':'سعر الافتتاح'}</small><b>${money(a.currentPrice)}</b></div><div><small>المزايدات</small><b>${a.bidsCount||0}</b></div><div><small>${st==='soon'?'يبدأ بعد':st==='open'?'باقي':'الحالة'}</small><b data-ends="${st==='soon'?aStart(a):a.endsAt}">${left((st==='soon'?aStart(a):a.endsAt)-now())}</b></div></div></a>`}
 const canDelAuc=a=>S.user&&!aOpen(a)&&(S.isAdmin||(a.sellerId===S.user.uid&&(!a.bidsCount||a.feePaid)));
-function delBtn(a){return canDelAuc(a)?`<button class="btn btn-red btn-sm" style="width:44px;padding:0" aria-label="حذف المزاد" onclick="event.preventDefault();event.stopPropagation();delAuction('${a.id}')">${ic(I.trash,'#7B2333',18)}</button>`:''}
+function trashBtn(fn,label){return `<button class="rtrash" aria-label="${label}" title="${label}" onclick="event.preventDefault();event.stopPropagation();${fn}">${ic(I.trash,'#FFFFFF',20,2.2)}</button>`}
+function delBtn(a){return canDelAuc(a)?trashBtn(`delAuction('${a.id}')`,'حذف المزاد'):''}
 function viewAuctions(){
   const open=S.auctions.filter(aOpen),ended=S.auctions.filter(a=>!aOpen(a)).slice(0,10);
   const unpaid=S.user?S.auctions.filter(a=>a.sellerId===S.user.uid&&!aOpen(a)&&a.bidsCount&&!a.feePaid):[];
@@ -459,7 +461,7 @@ function viewAuctions(){
   return `<div class="top"><h1 style="margin:0;font-size:28px">المزاد</h1><div class="muted" style="margin-top:4px">مزادات الصنف بالفيديو واللايف — رسوم الدخول ${entryFee()} ريال غير مستردة</div></div>
   <main><h2 class="title">المزادات المفتوحة</h2>${open.length?open.map(auctionCard).join(''):'<div class="empty">ما فيه مزادات مفتوحة الحين</div>'}
   ${canOpen?`<a class="btn btn-dark" style="min-height:52px;font-size:16px;font-weight:800" href="#newauction">${ic(I.plus,'#FFFFFF',20,2.2)}افتح مزاد لحلالك</a>`:unpaid.length?`<div class="notice">عندك رسوم بيع غير مدفوعة على مزاد «${esc(unpaid[0].title)}». <a class="link" href="#auction-${unpaid[0].id}">ادفعها</a> عشان تقدر تفتح مزاد جديد.</div>`:`<div class="notice">فتح المزاد متاح لأصحاب المرحان المشتركة. <a class="link" href="#account">سجّل مراحك</a></div>`}
-  ${ended.length?'<h2 class="title">مزادات منتهية</h2>'+ended.map(a=>`<div style="position:relative">${auctionCard(a)}${canDelAuc(a)?`<div style="position:absolute;top:10px;left:10px">${delBtn(a)}</div>`:''}</div>`).join(''):''}</main>`;
+  ${ended.length?'<h2 class="title">مزادات منتهية</h2>'+ended.map(a=>`<div style="position:relative">${auctionCard(a)}${canDelAuc(a)?`<div style="position:absolute;bottom:-12px;left:-8px;z-index:2">${delBtn(a)}</div>`:''}</div>`).join(''):''}</main>`;
 }
 function toLocalInput(ms){const d=new Date(ms-new Date().getTimezoneOffset()*60000);return d.toISOString().slice(0,16)}
 const CLD=()=>{const c=window.CLOUDINARY||{};return c.cloudName&&c.uploadPreset?c:null};
