@@ -103,6 +103,7 @@ body.wide .app,body.wide nav.tabs{max-width:1240px}
  .avideo{order:0;aspect-ratio:auto;height:380px}
  .aphotos{grid-template-columns:repeat(2,minmax(0,1fr));grid-template-rows:repeat(2,186px)}
  .aphotos .athumb{aspect-ratio:auto;height:186px}
+ .agrid:not(:has(.aphotos)){grid-template-columns:minmax(0,1fr) minmax(0,2fr)}
  .astats{grid-template-columns:1fr 1fr 1.4fr 1fr 1fr}
  .aclock{grid-column:auto}
  .arow2{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr);align-items:start}
@@ -471,8 +472,8 @@ function viewNewAuction(){
   <div class="card"><b>الفيديو والصور</b>
   ${c?`<label class="f">فيديو قصير عن الصنف (حتى دقيقة)<input name="video" type="file" accept="video/*" style="padding-top:10px"></label>`:''}
   <label class="f">${c?'أو رابط':'رابط الفيديو أو البث'} (يوتيوب أو تيك توك)<input name="videoUrl" type="url" dir="ltr" placeholder="https://youtu.be/…"></label>
-  <label class="f">أربع صور للصنف<input name="photos" type="file" accept="image/*" multiple required style="padding-top:10px"></label>
-  <div class="muted" style="font-size:12px">اختر 4 صور من زوايا مختلفة.${c?'':' الصور تتصغّر تلقائياً.'}</div>
+  <label class="f">صور للصنف (اختياري، حتى 4)<input name="photos" type="file" accept="image/*" multiple style="padding-top:10px"></label>
+  <div class="muted" style="font-size:12px">الفيديو والصور اختيارية، تقدر تضيف اللي يناسبك.${c?'':' الصور تتصغّر تلقائياً.'}</div>
   <label style="display:flex;align-items:center;gap:10px;font-size:15px;font-weight:700"><input type="checkbox" name="live" style="width:22px;height:22px">فيه بث مباشر (لايف)</label></div>
   <label class="f">وصف (اختياري)<textarea name="note" rows="3" placeholder="النسب، الجوائز…"></textarea></label>
   <div class="notice">المزاد يبدأ ويقفل تلقائياً في الموعد المحدد بدون تمديد. المزايدون يدفعون ${entryFee()} ريال رسوم دخول، وعليك ${sellerPct()}% من سعر البيع.</div>
@@ -486,7 +487,7 @@ function mediaMain(a){const sel=S.aucSel&&S.aucSel.id===a.id?S.aucSel.i:-1;const
   if(sel>=0&&photos[sel])return `<img src="${esc(photos[sel])}" alt="صورة الصنف" style="width:100%;height:100%;object-fit:cover;display:block">`;
   if(a.videoFile)return `<video src="${esc(a.videoFile)}" controls playsinline preload="metadata" ${photos[0]?`poster="${esc(photos[0])}"`:''} style="width:100%;height:100%;object-fit:cover;display:block;background:#000"></video>`;
   const emb=videoEmbed(a.videoUrl);if(emb)return `<iframe title="فيديو المزاد" src="${emb}" style="width:100%;height:100%;border:0;display:block" allow="autoplay; encrypted-media; picture-in-picture" allowfullscreen></iframe>`;
-  return photos[0]?`<img src="${esc(photos[0])}" alt="" style="width:100%;height:100%;object-fit:cover">`:`<div style="display:flex;align-items:center;justify-content:center;height:100%;color:#fff">لا يوجد فيديو</div>`}
+  return photos[0]?`<img src="${esc(photos[0])}" alt="" style="width:100%;height:100%;object-fit:cover">`:`<div style="display:flex;align-items:center;justify-content:center;height:100%">${ic(I.gavel,'#FFFFFF',48)}</div>`}
 function chip(icon,label,val){return val?`<div class="achip"><div style="display:flex;align-items:center;gap:6px;color:var(--muted);font-size:13px">${ic(icon,'#13857F',18)}${label}</div><b>${esc(val)}</b></div>`:''}
 function viewAuction(id){
   const a=S.auctions.find(x=>x.id===id);
@@ -535,7 +536,7 @@ function viewAuction(id){
       ${a.note?`<div class="muted" style="font-size:13px">${esc(a.note)}</div>`:''}
       ${a.live&&a.videoUrl?`<a class="btn btn-line btn-sm" href="${esc(a.videoUrl)}" target="_blank" rel="noopener" style="align-self:flex-start">${ic(I.play,'#4A2E1A',16)}البث المباشر</a>`:''}
     </div>
-    <div class="aphotos">${[0,1,2,3].map(i=>photos[i]?`<button class="athumb" onclick="pickMedia('${a.id}',${i})" aria-label="صورة ${i+1}"><img src="${esc(photos[i])}" alt=""></button>`:`<div class="athumb empty"></div>`).join('')}</div>
+    ${photos.length?`<div class="aphotos">${photos.map((p,i)=>`<button class="athumb" onclick="pickMedia('${a.id}',${i})" aria-label="صورة ${i+1}"><img src="${esc(p)}" alt=""></button>`).join('')}</div>`:''}
     <div class="avideo">${mediaMain(a)}${S.aucSel&&S.aucSel.id===a.id&&S.aucSel.i>=0&&(a.videoFile||a.videoUrl)?`<button class="aplay" onclick="pickMedia('${a.id}',-1)" aria-label="عرض الفيديو">${ic(I.play,'#FFFFFF',26)}</button>`:''}</div>
   </section>
   <section class="acard">
@@ -693,10 +694,8 @@ function bind(){
       await db.collection('ads').doc(id).update({receiptSent:true});toast('استلمنا الإيصال — ينشر الإعلان بعد المراجعة')}catch(err){toast('صار خطأ: '+(err.code||err.message))}};
   const auf=document.getElementById('aucForm');
   if(auf)auf.onsubmit=async e=>{e.preventDefault();const f=new FormData(auf);const btn=auf.querySelector('button:not([type])');const msg=document.getElementById('aucMsg');
-    const url=(f.get('videoUrl')||'').trim();const vfile=f.get('video');const files=[...auf.photos.files].slice(0,4);
+    const url=(f.get('videoUrl')||'').trim();const vfile=f.get('video');const files=auf.photos?[...auf.photos.files].slice(0,4):[];
     if(url&&!/youtube\.com|youtu\.be|tiktok\.com/.test(url)){toast('الرابط لازم يكون من يوتيوب أو تيك توك');return}
-    if(!url&&!(vfile&&vfile.size)){toast('أضف فيديو أو رابط');return}
-    if(files.length<4){toast('اختر 4 صور');return}
     const startsAt=new Date(f.get('startsAt')).getTime(),endsAt=new Date(f.get('endsAt')).getTime();
     if(!(endsAt>startsAt)){toast('وقت النهاية لازم يكون بعد البداية');return}
     if(endsAt<now()+600000){toast('وقت النهاية لازم يكون بعد 10 دقائق على الأقل');return}
