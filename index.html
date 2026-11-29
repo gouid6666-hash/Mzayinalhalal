@@ -97,6 +97,8 @@ body.wide .app,body.wide nav.tabs{max-width:1240px}
 .obtn{width:42px;height:42px;flex:0 0 42px;border-radius:50%;border:1.5px solid var(--teal);display:flex;align-items:center;justify-content:center}
 .freeban{display:flex;align-items:center;gap:12px;background:linear-gradient(135deg,#13857F,#0E6B66);color:#fff;border-radius:16px;padding:14px 16px}.freeban b{display:block;font-size:16px}.freeban span{font-size:13px;color:#E3F4F2}
 .freebtn{background:var(--teal);color:#fff;border:0;min-height:52px;font-size:16px;font-weight:800}
+.seg3{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}.pill{position:relative}.pill input{position:absolute;opacity:0;pointer-events:none}.pill span{display:block;text-align:center;padding:10px 4px;border:1.5px solid var(--line);border-radius:12px;font-weight:700;font-size:14px;background:#fff;cursor:pointer}.pill input:checked+span{border-color:var(--teal);background:#E3F4F2;color:var(--teal)}
+.pcard img{max-height:180px;object-fit:cover}
 .rtrash{width:42px;height:42px;flex:0 0 42px;border-radius:50%;border:0;background:#D92D20;display:inline-flex;align-items:center;justify-content:center;cursor:pointer;box-shadow:0 2px 8px rgba(217,45,32,.35)}.rtrash:active{transform:scale(.92)}
 .aplay{position:absolute;inset:0;margin:auto;width:64px;height:64px;border-radius:50%;border:0;background:rgba(0,0,0,.5);display:flex;align-items:center;justify-content:center;cursor:pointer}
 .aphotos{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
@@ -196,7 +198,7 @@ function compress(file,max=900,q=.62){return new Promise((res,rej)=>{const r=new
 const CFG=window.FIREBASE_CONFIG||{};
 const READY=!!(CFG.apiKey&&CFG.projectId);
 let auth,db;
-const S={user:null,isAdmin:false,myMarah:null,marahs:[],items:[],requests:[],allMarahs:[],receipts:[],settings:{},auctions:[],myEntries:{},bids:[],ads:[],mkKind:'الكل',mkBreed:'الكل',mkAnimal:'الكل',mkOrigin:'الكل',mkQ:'',filter:'الكل',q:'',loaded:false};
+const S={user:null,isAdmin:false,myMarah:null,marahs:[],items:[],requests:[],allMarahs:[],receipts:[],settings:{},auctions:[],myEntries:{},bids:[],ads:[],companies:[],products:[],myCo:null,coCat:'الكل',coQ:'',feedCat:'الكل',mkKind:'الكل',mkBreed:'الكل',mkAnimal:'الكل',mkOrigin:'الكل',mkQ:'',filter:'الكل',q:'',loaded:false};
 const now=()=>Date.now();
 const isLive=m=>m&&m.active&&(!m.activeUntil||m.activeUntil>now());
 
@@ -209,6 +211,8 @@ if(READY){
   db.collection('auctions').orderBy('createdAt','desc').limit(100).onSnapshot(s=>{S.auctions=s.docs.map(d=>({id:d.id,...d.data()}));render()},e=>console.log(e));
   db.collection('ads').orderBy('createdAt','desc').limit(300).onSnapshot(s=>{S.ads=s.docs.map(d=>({id:d.id,...d.data()}));render()},e=>console.log(e));
   db.collection('settings').doc('app').onSnapshot(d=>{S.settings=d.exists?d.data():{};render()},e=>console.log(e));
+  db.collection('companies').onSnapshot(s=>{S.companies=s.docs.map(d=>({id:d.id,...d.data()}));render()},e=>console.log(e));
+  db.collection('products').orderBy('createdAt','desc').limit(800).onSnapshot(s=>{S.products=s.docs.map(d=>({id:d.id,...d.data()}));render()},e=>console.log(e));
   db.collection('requests').orderBy('createdAt','desc').limit(100).onSnapshot(s=>{S.requests=s.docs.map(d=>({id:d.id,...d.data()}));render()},e=>console.log(e));
   let unsubMine=null,unsubAdmin=[],unsubEntries=null;
   auth.onAuthStateChanged(async u=>{
@@ -217,6 +221,7 @@ if(READY){
     if(unsubEntries){unsubEntries();unsubEntries=null}S.myEntries={};
     unsubAdmin.forEach(f=>f());unsubAdmin=[];
     if(u){
+      if(window.unsubCo)unsubCo();window.unsubCo=db.collection('companies').doc(u.uid).onSnapshot(d=>{S.myCo=d.exists?{id:d.id,...d.data()}:null;render()},e=>console.log(e));
       unsubMine=db.collection('marahs').doc(u.uid).onSnapshot(d=>{S.myMarah=d.exists?{id:d.id,...d.data()}:null;render()});
       unsubEntries=db.collection('entries').where('uid','==',u.uid).onSnapshot(s=>{S.myEntries={};s.docs.forEach(d=>{const e=d.data();S.myEntries[e.auctionId]=e});render()},e=>console.log(e));
       try{const a=await db.collection('admins').doc(u.uid).get();S.isAdmin=a.exists}catch(e){}
@@ -282,6 +287,7 @@ function viewHome(){
   <a href="#marahs" class="card" style="text-decoration:none;color:inherit;align-items:center;text-align:center;gap:6px;background:#E9DCC2;border:2px solid var(--teal)">${ic(I.marah,'#4A2E1A',30)}<b style="font-size:16px">الصنف والمزاين</b><span class="muted" style="font-size:12px">المرحان الموثّقة</span></a>
   <a href="#market" class="card" style="text-decoration:none;color:inherit;align-items:center;text-align:center;gap:6px;background:#E9DCC2;border:2px solid var(--teal)">${ic(I.store,'#4A2E1A',30)}<b style="font-size:16px">سوق الحلال</b><span class="muted" style="font-size:12px">بيع وشراء — غنم وماعز</span></a></div>
   <a href="#auctions" class="card" style="text-decoration:none;color:inherit;flex-direction:row;align-items:center;gap:14px;background:#E9DCC2;border:2px solid var(--teal)">${ic(I.gavel,'#4A2E1A',30)}<div style="flex:1"><b style="font-size:16px">المزاد</b><div class="muted" style="font-size:12px">مزادات الصنف بالفيديو واللايف</div></div>${S.auctions.filter(aOpen).length?`<span class="badge ok">${S.auctions.filter(aOpen).length} مزاد مفتوح</span>`:''}</a>
+  <div class="grid2"><a href="#supplies" class="card otile">${ic(CO_IC.box,'#13857F',24)}<div><b>مستلزمات الحلال</b><span class="muted">${coLive().filter(c=>c.kind!=='feed').length} شركة</span></div></a><a href="#feed" class="card otile">${ic(CO_IC.wheat,'#13857F',24)}<div><b>الأعلاف وأسعارها</b><span class="muted">تتحدّث يومياً</span></div></a></div>
   <div class="grid2"><a href="#owners-sanf" class="card otile">${ic(I.marah,'#13857F',24)}<div><b>أصحاب الصنف</b><span class="muted">${S.marahs.length} مراح</span></div></a><a href="#owners-halal" class="card otile">${ic(I.user,'#13857F',24)}<div><b>أصحاب الحلال</b><span class="muted">${halalOwners().length} معلن</span></div></a></div>
   <div class="row"><h2 class="title" style="font-size:22px">المرحان</h2><a class="link" href="#marahs">عرض الكل</a></div>
   ${!S.loaded?'<div class="empty">جاري التحميل…</div>':list.length?list.map(marahCard).join(''):'<div class="empty">ما فيه مرحان بهذا البحث حالياً</div>'}
@@ -343,6 +349,7 @@ function viewAccount(){
   <a class="tile" href="${m?'#marah-'+m.id:'#register'}">${ic(I.marah,'#13857F',30)}<b>${m?'مراحي':'سجّل مراحك'}</b><span>صاحب صنف</span></a>
   <a class="tile" href="#newad">${ic(I.store,'#13857F',30)}<b>أضف إعلان</b><span>بيع أو شراء</span></a>
   <a class="tile" href="#auctions">${ic(I.gavel,'#13857F',30)}<b>المزاد</b><span>زايد أو افتح مزاد</span></a></div>
+  <a class="card otile" href="${S.myCo?'#mycompany':'#cojoin'}" style="border:1.5px solid var(--teal)">${ic(CO_IC.box,'#13857F',26)}<div style="flex:1"><b>${S.myCo?'شركتي: '+esc(S.myCo.name):'عندك شركة أو محل مستلزمات أو أعلاف؟'}</b><span class="muted">${S.myCo?(coIsLive(S.myCo)?'الاشتراك مفعّل — أضف منتجاتك وحدّث أسعارك':'الاشتراك غير مفعّل'):coFreeOn()?'سجّل شركتك واعرض منتجاتك — مجاناً '+coFreeMonths()+' '+(coFreeMonths()>2&&coFreeMonths()<11?'أشهر':'شهر'):'سجّل شركتك واعرض منتجاتك'}</span></div></a>
   ${myAds.length?`<a class="btn btn-line" href="#myads">${ic(I.list,'#4A2E1A',18)}إعلاناتي (${myAds.length})</a>`:''}`;
   if(m){
   {
@@ -436,6 +443,7 @@ function viewMarket(){
   ${S.mkBreed!=='الكل'?`<h2 class="title">إعلانات ${esc(S.mkBreed)}</h2>`:'<h2 class="title">أحدث الإعلانات</h2>'}
   ${list.length?list.map(adCard).join(''):'<div class="empty">ما فيه إعلانات بهذا البحث</div>'}
   <a class="btn btn-dark" style="min-height:52px;font-size:16px;font-weight:800" href="#newad">${ic(I.plus,'#FFFFFF',20,2.2)}أضف إعلانك</a>
+  <div class="grid2"><a class="btn btn-line" href="#supplies">${ic(CO_IC.box,'#4A2E1A',18)}مستلزمات الحلال</a><a class="btn btn-line" href="#feed">${ic(CO_IC.wheat,'#4A2E1A',18)}الأعلاف وأسعارها</a></div>
   <div class="grid2"><a class="btn btn-line" href="#owners-halal">${ic(I.user,'#4A2E1A',18)}أصحاب الحلال</a>${S.user?`<a class="btn btn-line" href="#myads">${ic(I.list,'#4A2E1A',18)}إعلاناتي</a>`:''}</div>
   <div class="muted" style="font-size:13px">الإعلان بـ${adPrice()} ريال ويبقى ${AD_DAYS} يوم، وتجدده من «إعلاناتي».</div></main>`;
 }
@@ -638,6 +646,7 @@ function viewAdmin(){
   <label class="f">مدة الاشتراك المجاني (بالأشهر)<input id="freeMonthsIn" type="number" min="1" max="24" inputmode="numeric" value="${freeMonths()}"></label>
   <div class="grid2"><button class="btn ${freeOn()?'btn-line':'freebtn'}" onclick="toggleFree(true)">${freeOn()?'حفظ المدة':'تفعيل التسجيل المجاني'}</button><button class="btn btn-red" ${freeOn()?'':'disabled style="opacity:.45"'} onclick="toggleFree(false)">إقفال</button></div>
   <div class="muted" style="font-size:12px">استفاد منه: ${S.allMarahs.filter(m=>m.freeUsed).length} مراح</div></div>
+  ${adminCoCard()}
   <form id="settingsForm" class="card"><b>الاشتراك والحساب البنكي</b>
   <label class="f">قيمة الاشتراك الشهري (ريال)<input name="price" type="number" min="1" inputmode="numeric" value="${price()}" required></label>
   <label class="f">رسوم البيع في المزاد (%)<input name="sellerPct" type="number" min="0" step="0.1" inputmode="decimal" value="${sellerPct()}" required></label>
@@ -668,6 +677,125 @@ function viewSetup(){
 }
 
 
+
+
+/* ===================== مستلزمات الحلال والأعلاف (الشركات) ===================== */
+const CO_IC={box:'<path d="M21 8 12 3 3 8v8l9 5 9-5zM3 8l9 5 9-5M12 13v8"/>',wheat:'<path d="M12 22V8M12 8c0-3 2-5 2-5s2 2 2 5-2 4-4 4M12 8c0-3-2-5-2-5S8 5 8 8s2 4 4 4M12 14c2 0 4-1 5-3M12 14c-2 0-4-1-5-3M12 19c2 0 4-1 5-3M12 19c-2 0-4-1-5-3"/>',edit:'<path d="M12 20h9M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z"/>'};
+const SUP_CATS=['معالف ومشارب','أدوية وفيتامينات','حظائر وشبوك','أدوات وموازين','نقل الحلال','أخرى'];
+const FEED_CATS=['شعير','برسيم','تبن ودريس','مكعبات وأعلاف مركبة','ذرة ونخالة','أعلاف أخرى'];
+const UNITS=['كيس 50 كجم','كيس 40 كجم','بالة','طن','كرتون','حبة','لتر','كجم'];
+const coFreeOn=()=>!!(S.settings&&S.settings.coFreeOn);
+const coFreeMonths=()=>Math.max(1,Number((S.settings&&S.settings.coFreeMonths)||1));
+const coPrice=()=>Number((S.settings&&S.settings.coPrice)||0);
+const coIsLive=c=>c&&c.active&&(c.activeUntil||0)>now();
+const coLive=()=>S.companies.filter(coIsLive);
+const isFeedCat=c=>FEED_CATS.includes(c);
+const relTime=t=>{if(!t)return '';const d=(now()-t)/60000;if(d<60)return 'قبل '+Math.max(1,Math.round(d))+' دقيقة';if(d<1440)return 'قبل '+Math.round(d/60)+' ساعة';const n=Math.round(d/1440);return n===1?'أمس':'قبل '+n+' يوم'};
+function coProducts(kind){const live=new Set(coLive().map(c=>c.id));return S.products.filter(p=>live.has(p.companyId)&&(kind==='feed'?isFeedCat(p.cat):!isFeedCat(p.cat)))}
+function productCard(p,owner){const c=S.companies.find(x=>x.id===p.companyId)||{};const fresh=p.priceAt&&now()-p.priceAt<36*3600000;
+  const ch=p.prevPrice&&p.price&&p.prevPrice!==p.price?(p.price>p.prevPrice?'<span style="color:#B42318;font-weight:800">▲</span>':'<span style="color:#2F7D4A;font-weight:800">▼</span>'):'';
+  return `<div class="item pcard">${p.photo?`<img src="${p.photo}" alt="${esc(p.name)}">`:''}
+  <div class="row"><b style="font-size:16px">${esc(p.name)}</b><span class="badge ${p.available===false?'off':'ok'}">${p.available===false?'غير متوفر':'متوفر'}</span></div>
+  <div style="display:flex;align-items:baseline;gap:8px;flex-wrap:wrap"><b style="font-size:20px;color:var(--teal)">${p.price?Number(p.price).toLocaleString('ar-SA')+' ر.س':'تواصل للسعر'}</b>${ch}<span class="muted" style="font-size:13px">${p.unit?'/ '+esc(p.unit):''}</span></div>
+  <div class="muted" style="font-size:12px">${esc(p.cat)}${p.priceAt?` — <span style="color:${fresh?'#2F7D4A':'#9A6B00'}">آخر تحديث للسعر ${relTime(p.priceAt)}</span>`:''}</div>
+  ${p.note?`<div class="muted" style="font-size:13px">${esc(p.note)}</div>`:''}
+  ${owner?`<div class="seg"><a class="btn btn-line btn-sm" href="#editproduct-${p.id}">${ic(CO_IC.edit,'#4A2E1A',16)}تعديل / تحديث السعر</a>${trashBtn(`delProduct('${p.id}')`,'حذف المنتج')}</div>`
+  :`<a href="#company-${p.companyId}" class="muted" style="font-size:13px;display:flex;align-items:center;gap:6px;text-decoration:none">${ic(CO_IC.box,'#13857F',14)}${esc(c.name||'')} — ${esc(c.city||'')}</a>`}</div>`}
+function coCard(c){const n=waNum(c.phone);const cnt=S.products.filter(p=>p.companyId===c.id).length;
+  return `<div class="item" style="flex-direction:row;align-items:center;gap:12px">
+  <a href="#company-${c.id}" class="oav" style="overflow:hidden;background:${c.logo?'#fff':'var(--teal)'};border:1px solid var(--line)">${c.logo?`<img src="${c.logo}" alt="" style="width:100%;height:100%;object-fit:cover;margin:0;border-radius:0">`:ic(CO_IC.box,'#FFFFFF',22)}</a>
+  <a href="#company-${c.id}" style="flex:1;min-width:0;text-decoration:none;color:inherit"><b>${esc(c.name)}</b><div class="muted" style="font-size:13px">${esc(c.city)} — ${cnt} منتج</div><div class="muted" style="font-size:12px">${c.kind==='feed'?'أعلاف':c.kind==='both'?'مستلزمات وأعلاف':'مستلزمات'}</div></a>
+  ${n?`<a class="obtn" href="https://wa.me/${n}" target="_blank" rel="noopener" aria-label="واتساب">${ic(I.wa,'#13857F',20)}</a>`:''}${S.isAdmin?trashBtn(`delCompany('${c.id}')`,'حذف الشركة'):''}</div>`}
+function viewCoMarket(kind){
+  const feed=kind==='feed';const cats=feed?FEED_CATS:SUP_CATS;const sel=feed?S.feedCat:S.coCat;const q=(S.coQ||'').trim();
+  let ps=coProducts(kind).filter(p=>(sel==='الكل'||p.cat===sel)&&(!q||[p.name,p.note,(S.companies.find(c=>c.id===p.companyId)||{}).city,(S.companies.find(c=>c.id===p.companyId)||{}).name].join(' ').includes(q)));
+  if(feed)ps=ps.slice().sort((a,b)=>(a.cat===b.cat?0:FEED_CATS.indexOf(a.cat)-FEED_CATS.indexOf(b.cat))||((a.price||9e9)-(b.price||9e9)));
+  const cos=coLive().filter(c=>feed?c.kind!=='supplies':c.kind!=='feed');
+  const lastUp=Math.max(0,...ps.map(p=>p.priceAt||0));
+  return `<div class="top"><div style="display:flex;align-items:center;gap:10px">${backBtn()}<div><h1 style="margin:0;font-size:26px">${feed?'الأعلاف وأسعارها':'مستلزمات الحلال'}</h1><div class="muted" style="margin-top:2px">${feed?'أسعار الأعلاف من الشركات والمحلات'+(lastUp?' — آخر تحديث '+relTime(lastUp):''):'معالف، أدوية، حظائر، أدوات ونقل'}</div></div></div>
+  <div class="otabs"><a href="#supplies" class="${feed?'':'on'}">مستلزمات الحلال</a><a href="#feed" class="${feed?'on':''}">الأعلاف وأسعارها</a></div>
+  <label class="search">${ic(I.search,'#6B5A45',20)}<span class="sr">بحث</span><input id="coq" type="search" placeholder="ابحث بالمنتج أو المدينة أو الشركة" value="${esc(S.coQ||'')}"></label></div>
+  <div class="chips">${['الكل',...cats].map(c=>`<button class="chip ${sel===c?'on':''}" onclick="S.${feed?'feedCat':'coCat'}='${c}';render()">${c}</button>`).join('')}</div>
+  <main>${coFreeOn()?`<a href="${S.myCo?'#mycompany':'#cojoin'}" style="text-decoration:none"><div class="freeban">${ic(CO_IC.box,'#FFFFFF',22)}<div><b>تسجيل الشركات مجاني الحين</b><span>اعرض منتجاتك ${feed?'وأسعار أعلافك ':''}مجاناً ${coFreeMonths()} ${coFreeMonths()>2&&coFreeMonths()<11?'أشهر':'شهر'}</span></div></div></a>`:''}
+  ${ps.length?ps.map(p=>productCard(p)).join(''):`<div class="empty">${feed?'ما فيه أسعار أعلاف للحين':'ما فيه منتجات للحين'}</div>`}
+  ${cos.length?`<h2 class="title">الشركات (${cos.length})</h2>`+cos.map(coCard).join(''):''}
+  <a class="btn btn-dark" href="${S.myCo?'#mycompany':'#cojoin'}">${S.myCo?'شركتي ومنتجاتي':'سجّل شركتك واعرض منتجاتك'}</a></main>`;
+}
+function viewCompany(id){const c=S.companies.find(x=>x.id===id);const mine=S.user&&S.user.uid===id;
+  if(!c||(!coIsLive(c)&&!mine&&!S.isAdmin))return `<main><div class="head">${backBtn()}<h1>شركة</h1></div><div class="empty">${S.companies.length?'الشركة غير موجودة أو اشتراكها غير مفعّل':'جاري التحميل…'}</div></main>`;
+  const ps=S.products.filter(p=>p.companyId===id);const n=waNum(c.phone);
+  return `<div class="top dark" style="display:flex;flex-direction:column;gap:10px">${backBtn(true)}
+  <div style="display:flex;align-items:center;gap:12px">${c.logo?`<img src="${c.logo}" alt="" style="width:64px;height:64px;border-radius:16px;object-fit:cover;background:#fff">`:''}<div style="flex:1"><h1 style="margin:0;font-size:26px">${esc(c.name)}</h1><div style="color:#E3F4F2;font-size:14px">${esc(c.city)} — ${c.kind==='feed'?'أعلاف':c.kind==='both'?'مستلزمات وأعلاف':'مستلزمات الحلال'}</div></div>${mine||S.isAdmin?trashBtn(`delCompany('${id}')`,'حذف الشركة'):''}</div>
+  ${c.about?`<div style="color:#E3F4F2;font-size:14px;line-height:1.7">${esc(c.about)}</div>`:''}</div>
+  <main>${n&&!mine?`<div class="grid2"><a class="btn btn-line" target="_blank" rel="noopener" href="https://wa.me/${n}">${ic(I.wa,'#4A2E1A',18)}واتساب</a><a class="btn btn-line" href="tel:+${n}">${ic(I.phone,'#4A2E1A',18)}اتصال</a></div>`:''}
+  ${c.mapUrl?`<a class="btn btn-line" href="${esc(c.mapUrl)}" target="_blank" rel="noopener">${ic(I.pin,'#4A2E1A',18)}موقع المحل على الخريطة</a>`:''}
+  <div class="row"><h2 class="title">المنتجات (${ps.length})</h2>${mine?'<a class="link" href="#newproduct">+ إضافة منتج</a>':''}</div>
+  ${ps.length?ps.map(p=>productCard(p,mine||S.isAdmin)).join(''):'<div class="empty">ما فيه منتجات للحين</div>'}
+  ${shareBtn(c.name+' — '+(c.city||'')+' | مزاين الحلال','company-'+id)}</main>`}
+function coForm(c){c=c||{};const k=c.kind||'supplies';
+  return `<form id="coForm" class="card"><b>${c.name?'تعديل بيانات الشركة':'بيانات الشركة أو المحل'}</b>
+  <label class="f">اسم الشركة / المحل<input name="name" required placeholder="مثال: مؤسسة الحلال للأعلاف" value="${esc(c.name)}"></label>
+  <div class="f"><span>نوع النشاط</span><div class="seg3">${[['supplies','مستلزمات'],['feed','أعلاف'],['both','الاثنين']].map(([v,l])=>`<label class="pill"><input type="radio" name="kind" value="${v}" ${k===v?'checked':''}><span>${l}</span></label>`).join('')}</div></div>
+  <div class="grid2"><label class="f">المدينة<input name="city" required placeholder="مثال: الرياض" value="${esc(c.city)}"></label><label class="f">جوال / واتساب<input name="phone" required inputmode="tel" placeholder="05xxxxxxxx" value="${esc(c.phone)}"></label></div>
+  <label class="f">نبذة مختصرة (اختياري)<textarea name="about" rows="2" placeholder="وش تبيعون، التوصيل، أوقات الدوام…">${esc(c.about)}</textarea></label>
+  <label class="f">رابط الموقع على خرائط Google (اختياري)<input name="mapUrl" type="url" dir="ltr" placeholder="https://maps.app.goo.gl/..." value="${esc(c.mapUrl)}"></label>
+  <label class="f">شعار الشركة (اختياري)<input name="logo" type="file" accept="image/*"></label>
+  ${c.name?'':`<label style="display:flex;gap:8px;align-items:flex-start;font-size:13px"><input type="checkbox" required style="margin-top:3px"> أوافق على <a class="link" href="#terms" target="_blank">الشروط والأحكام</a></label>`}
+  <button class="btn btn-dark">${c.name?'حفظ التعديل':coFreeOn()?'سجّل شركتك مجاناً':'تسجيل الشركة'}</button></form>`}
+function viewCoJoin(){
+  if(!S.user)return `<main><div class="head">${backBtn()}<h1>سجّل شركتك</h1></div>${loginCard('ادخل وسجّل شركتك واعرض منتجاتك.','cojoin')}</main>`;
+  if(S.myCo)return viewMyCo();
+  return `<main><div class="head">${backBtn()}<h1>سجّل شركتك</h1></div>
+  ${coFreeOn()?`<div class="freeban">${ic(CO_IC.box,'#FFFFFF',22)}<div><b>التسجيل مجاني الحين</b><span>اشتراكك يتفعّل على طول لمدة ${coFreeMonths()} ${coFreeMonths()>2&&coFreeMonths()<11?'أشهر':'شهر'}</span></div></div>`:`<div class="notice">${coPrice()?'الاشتراك '+coPrice()+' ريال شهرياً، وبعد التسجيل تفعّله الإدارة.':'بعد التسجيل تفعّل الإدارة اشتراكك.'}</div>`}
+  <div class="muted" style="font-size:14px;line-height:1.8">للشركات ومحلات المستلزمات والأعلاف: سجّل مرة وحدة، وبعدها أضف منتجاتك وصورها وأسعارها، وحدّث أسعار الأعلاف يومياً بضغطة.</div>
+  ${coForm()}</main>`}
+function viewMyCo(){
+  if(!S.user)return viewCoJoin();const c=S.myCo;if(!c)return viewCoJoin();
+  const live=coIsLive(c);const ps=S.products.filter(p=>p.companyId===c.id);const until=c.activeUntil?new Date(c.activeUntil).toLocaleDateString('ar-SA'):'';
+  const stale=ps.filter(p=>isFeedCat(p.cat)&&(!p.priceAt||now()-p.priceAt>24*3600000)).length;
+  return `<main><div class="head">${backBtn()}<h1>شركتي</h1></div>
+  <div class="card"><div class="row"><h2 class="title">${esc(c.name)}</h2>${live?'<span class="badge ok">الاشتراك مفعّل</span>':'<span class="badge off">غير مفعّل</span>'}</div>
+  ${live&&until?`<div class="muted">ينتهي الاشتراك: ${until}${c.freeUsed?' (مجاني 🎁)':''}</div>`:''}
+  ${!live?`<div class="notice">${coFreeOn()&&!c.freeUsed?'':'اشتراكك غير مفعّل، وما تظهر منتجاتك للناس. '+(coPrice()?'الاشتراك '+coPrice()+' ريال شهرياً — ':'')+'تواصل مع الإدارة لتفعيله.'}</div>`:''}
+  ${coFreeOn()&&!c.freeUsed?`<button class="btn freebtn" onclick="claimCoFree()">🎁 فعّل اشتراكك المجاني — ${coFreeMonths()} ${coFreeMonths()>2&&coFreeMonths()<11?'أشهر':'شهر'}</button>`:''}
+  ${live?`<a class="btn btn-dark" href="#newproduct">${ic(I.plus,'#FFFFFF',18)}إضافة منتج</a><a class="btn btn-line" href="#company-${c.id}">صفحة شركتي</a>`:''}</div>
+  ${stale?`<div class="notice" style="border-color:#E0B04A">عندك ${stale} سعر علف ما تحدّث اليوم. حدّثه عشان يظهر للناس إنه سعر جديد.</div>`:''}
+  ${ps.length?`<h2 class="title">منتجاتي (${ps.length})</h2>`+ps.map(p=>productCard(p,true)).join(''):''}
+  <details class="card"><summary style="cursor:pointer;font-weight:700">تعديل بيانات الشركة</summary>${coForm(c)}<button type="button" class="btn btn-red" onclick="delCompany('${c.id}')">${ic(I.trash,'#7B2333',18)}حذف الشركة وكل منتجاتها</button></details></main>`}
+function viewProductForm(id){
+  if(!S.user)return viewCoJoin();const c=S.myCo;
+  const p=id?S.products.find(x=>x.id===id):null;
+  if(id&&!p)return `<main><div class="head">${backBtn()}<h1>منتج</h1></div><div class="empty">جاري التحميل…</div></main>`;
+  if(!p&&!coIsLive(c))return `<main><div class="head">${backBtn()}<h1>إضافة منتج</h1></div><div class="notice">إضافة المنتجات تحتاج اشتراك مفعّل.</div><a class="btn btn-dark" href="${c?'#mycompany':'#cojoin'}">${c?'شركتي':'سجّل شركتك'}</a></main>`;
+  const kind=(c&&c.kind)||'supplies';const cats=kind==='feed'?FEED_CATS:kind==='both'?[...FEED_CATS,...SUP_CATS]:SUP_CATS;const v=p||{};
+  return `<main><div class="head">${backBtn()}<h1>${p?'تعديل المنتج':'إضافة منتج'}</h1></div>
+  <form id="prodForm" class="card" data-id="${p?p.id:''}">
+  <label class="f">اسم المنتج<input name="name" required placeholder="${kind==='feed'?'مثال: شعير أسترالي':'مثال: معلف حديد 2 متر'}" value="${esc(v.name)}"></label>
+  <label class="f">التصنيف<select name="cat" required>${cats.map(x=>`<option ${v.cat===x?'selected':''}>${x}</option>`).join('')}</select></label>
+  <div class="grid2"><label class="f">السعر (ريال)<input name="price" type="number" min="0" step="0.5" inputmode="decimal" placeholder="اتركه فاضي = تواصل للسعر" value="${esc(v.price||'')}"></label>
+  <label class="f">الوحدة<select name="unit">${UNITS.map(x=>`<option ${v.unit===x?'selected':''}>${x}</option>`).join('')}</select></label></div>
+  <label style="display:flex;gap:8px;align-items:center;font-size:14px"><input type="checkbox" name="available" ${v.available===false?'':'checked'}> متوفر الحين</label>
+  <label class="f">ملاحظة (اختياري)<input name="note" placeholder="مثال: التوصيل متاح داخل المدينة" value="${esc(v.note)}"></label>
+  <label class="f">صورة المنتج (اختياري)<input name="photo" type="file" accept="image/*"></label>
+  ${v.photo?`<img src="${v.photo}" alt="" style="max-height:140px;border-radius:12px;object-fit:cover">`:''}
+  <button class="btn btn-dark">${p?'حفظ التعديل':'إضافة المنتج'}</button>
+  ${p?`<div class="muted" style="font-size:12px;text-align:center">${p.priceAt?'آخر تحديث للسعر '+relTime(p.priceAt):''}</div>`:''}</form></main>`}
+async function claimCoFree(){const c=S.myCo;if(!c||!coFreeOn()||c.freeUsed)return;
+  try{await db.collection('companies').doc(c.id).update({active:true,activeUntil:Math.max(now(),c.activeUntil||0)+coFreeMonths()*30*86400000,freeUsed:true});toast('تفعّل اشتراك شركتك المجاني ✓ 🎁')}catch(e){toast('ما تفعّل — يمكن انقفل التسجيل المجاني')}}
+async function delProduct(id){if(!confirm('تحذف هذا المنتج؟'))return;try{await db.collection('products').doc(id).delete();toast('انحذف المنتج')}catch(e){toast('صار خطأ')}}
+async function delCompany(uid){const mine=S.user&&S.user.uid===uid;if(!confirm(mine?'تحذف شركتك وكل منتجاتها؟':'تحذف هذه الشركة وكل منتجاتها؟'))return;
+  try{const ps=await db.collection('products').where('companyId','==',uid).get();await Promise.all(ps.docs.map(d=>d.ref.delete()));await db.collection('companies').doc(uid).delete();toast('انحذفت الشركة');go(mine?'account':'supplies')}catch(e){toast('صار خطأ: '+(e.code||e.message))}}
+async function setCoLive(uid,on){const c=S.companies.find(x=>x.id===uid)||{};const base=Math.max(now(),c.activeUntil||0);
+  try{await db.collection('companies').doc(uid).update(on?{active:true,activeUntil:base+MONTH}:{active:false});toast(on?'تفعّل اشتراك الشركة شهر':'توقف اشتراك الشركة')}catch(e){toast('صار خطأ')}}
+async function saveCoSettings(on){const n=Number((document.getElementById('coFreeIn')||{}).value)||coFreeMonths();const pr=Number((document.getElementById('coPriceIn')||{}).value)||0;
+  try{await db.collection('settings').doc('app').set({coFreeOn:on,coFreeMonths:n,coPrice:pr},{merge:true});toast('انحفظت إعدادات الشركات')}catch(e){toast('صار خطأ')}}
+function adminCoCard(){const on=coFreeOn();
+  return `<div class="card" style="border:2px solid ${on?'var(--teal)':'var(--line)'}"><div class="row"><b>الشركات (المستلزمات والأعلاف)</b><span class="badge ${on?'ok':'off'}">${on?'التسجيل المجاني متاح':'التسجيل المجاني مقفل'}</span></div>
+  <div class="grid2"><label class="f">مدة المجاني (أشهر)<input id="coFreeIn" type="number" min="1" max="24" inputmode="numeric" value="${coFreeMonths()}"></label><label class="f">الاشتراك الشهري (ريال)<input id="coPriceIn" type="number" min="0" inputmode="numeric" placeholder="يُحدد لاحقاً" value="${coPrice()||''}"></label></div>
+  <div class="grid2"><button class="btn ${on?'btn-line':'freebtn'}" onclick="saveCoSettings(true)">${on?'حفظ':'تفعيل المجاني'}</button><button class="btn btn-red" onclick="saveCoSettings(false)" ${on?'':'disabled style="opacity:.45"'}>إقفال المجاني</button></div>
+  <div class="muted" style="font-size:12px">${S.companies.length} شركة مسجّلة — ${coLive().length} مفعّلة</div>
+  ${S.companies.map(c=>{const l=coIsLive(c);return `<div class="item" style="flex-direction:row;align-items:center;gap:8px;padding:10px"><a href="#company-${c.id}" style="flex:1;min-width:0;text-decoration:none;color:inherit"><b style="font-size:14px">${esc(c.name)}</b> <span class="badge ${l?'ok':'off'}" style="font-size:11px">${l?'مفعّل'+(c.freeUsed?' 🎁':''):'غير مفعّل'}</span><div class="muted" style="font-size:12px">${esc(c.city)} — <span dir="ltr">${esc(c.phone)}</span>${l&&c.activeUntil?' — ينتهي '+new Date(c.activeUntil).toLocaleDateString('ar-SA'):''}</div></a>
+  <button class="btn btn-line btn-sm" onclick="setCoLive('${c.id}',${!l})">${l?'إيقاف':'تفعيل شهر'}</button>${trashBtn(`delCompany('${c.id}')`,'حذف الشركة')}</div>`}).join('')}</div>`}
 
 /* ===================== أصحاب الصنف وأصحاب الحلال ===================== */
 function halalOwners(all){const m={};S.ads.filter(a=>all||adLive(a)).forEach(a=>{const o=m[a.uid]||(m[a.uid]={uid:a.uid,name:a.name||'صاحب حلال',city:a.city||'',phone:a.phone||'',count:0,breeds:new Set(),last:0});o.count++;if(a.breed)o.breeds.add(a.breed);if((a.createdAt||0)>o.last){o.last=a.createdAt||0;if(a.name)o.name=a.name;o.city=a.city||o.city;o.phone=a.phone||o.phone}});return Object.values(m).sort((a,b)=>b.last-a.last)}
@@ -704,6 +832,7 @@ async function wipeUser(uid){let skipped=0;const del=r=>r.delete().catch(()=>{sk
   const [its,ads,reqs,aucs]=await Promise.all([q('items','marahId'),q('ads','uid'),q('requests','uid'),q('auctions','sellerId')]);
   await Promise.all([...its,...ads,...reqs].map(d=>del(d.ref)));
   for(const a of aucs){try{const b=await a.ref.collection('bids').get();await Promise.all(b.docs.map(x=>x.ref.delete()));await a.ref.delete()}catch(e){skipped++}}
+  const pr=await q('products','companyId');await Promise.all(pr.map(d=>del(d.ref)));await db.collection('companies').doc(uid).delete().catch(()=>{});
   if(S.isAdmin){const rc=await q('receipts','uid');await Promise.all(rc.map(d=>del(d.ref)))}
   await db.collection('marahs').doc(uid).delete().catch(()=>{});
   return skipped}
@@ -812,6 +941,12 @@ function render(){
   else if(h.startsWith('auction-')){html=viewAuction(h.slice(8));tab='auctions'}
   else if(h==='requests'||h==='market'){html=viewMarket();tab='market'}
   else if(h==='newad'){html=viewNewAd();tab='market'}
+  else if(h==='supplies'){html=viewCoMarket('supplies');tab='market'}
+  else if(h==='feed'){html=viewCoMarket('feed');tab='market'}
+  else if(h==='cojoin'){html=viewCoJoin();tab='account'}
+  else if(h==='mycompany'){html=viewMyCo();tab='account'}
+  else if(h==='newproduct'||h.startsWith('editproduct-')){html=viewProductForm(h.startsWith('editproduct-')?h.slice(12):null);tab='account'}
+  else if(h.startsWith('company-')){html=viewCompany(h.slice(8));tab='market'}
   else if(h==='myads'){html=viewMyAds();tab='market'}
   else if(h.startsWith('ad-')){const a=S.ads.find(x=>x.id===h.slice(3));html=`<main><div class="head">${backBtn()}<h1>إعلان</h1></div>${a?adCard(a):'<div class="empty">'+(S.ads.length?'الإعلان غير موجود أو انتهى':'جاري التحميل…')+'</div>'}<a class="btn btn-line" href="#market">كل إعلانات السوق</a></main>`;tab='market'}
   else if(h==='terms'){html=viewTerms();tab='account'}
@@ -826,7 +961,7 @@ function render(){
   else html=viewHome();
   // لا نعيد الرسم أثناء الكتابة في نموذج
   const ae=document.activeElement;
-  if(ae&&['INPUT','TEXTAREA','SELECT'].includes(ae.tagName)&&ae.type!=='file'&&v.contains(ae)&&ae.id!=='q'&&ae.id!=='ownq'&&v._h===h)return;
+  if(ae&&['INPUT','TEXTAREA','SELECT'].includes(ae.tagName)&&ae.type!=='file'&&v.contains(ae)&&ae.id!=='q'&&ae.id!=='ownq'&&ae.id!=='coq'&&v._h===h)return;
   document.body.classList.toggle('wide',h.startsWith('auction-'));
   v._h=h;v.innerHTML=html;tabs(tab);bind();liveAttach();
 }
@@ -839,6 +974,25 @@ setTimeout(watchBids,0);
 
 /* ===================== الأحداث ===================== */
 function bind(){
+  const cq=document.getElementById('coq');
+  if(cq)cq.addEventListener('input',e=>{S.coQ=e.target.value;const p=e.target.selectionStart;document.getElementById('view')._h=null;render();const n=document.getElementById('coq');n.focus();n.setSelectionRange(p,p)});
+  const cf=document.getElementById('coForm');
+  if(cf)cf.onsubmit=async e=>{e.preventDefault();const f=new FormData(cf);const btn=cf.querySelector('button.btn-dark');btn.disabled=true;
+    try{const data={name:f.get('name').trim(),kind:f.get('kind')||'supplies',city:f.get('city').trim(),phone:f.get('phone').trim(),about:(f.get('about')||'').trim(),mapUrl:(f.get('mapUrl')||'').trim(),updatedAt:now()};
+      const lf=cf.querySelector('[name=logo]').files[0];if(lf)data.logo=await compress(lf,300,.7);
+      const ref=db.collection('companies').doc(S.user.uid);
+      if(S.myCo){await ref.update(data);toast('انحفظت بيانات الشركة')}
+      else{const free=coFreeOn();await ref.set({...data,uid:S.user.uid,active:free,activeUntil:free?now()+coFreeMonths()*30*86400000:0,freeUsed:free,createdAt:now()});
+        toast(free?'انسجلت شركتك واشتراكك المجاني تفعّل ✓ 🎁':'انسجلت شركتك — الإدارة بتفعّل اشتراكك');go('mycompany')}
+    }catch(err){toast('صار خطأ: '+(err.code||err.message))}btn.disabled=false};
+  const pf=document.getElementById('prodForm');
+  if(pf)pf.onsubmit=async e=>{e.preventDefault();const f=new FormData(pf);const btn=pf.querySelector('button.btn-dark');btn.disabled=true;const id=pf.dataset.id;
+    try{const price=Number(f.get('price'))||0;const data={name:f.get('name').trim(),cat:f.get('cat'),price,unit:f.get('unit'),available:!!f.get('available'),note:(f.get('note')||'').trim(),updatedAt:now()};
+      const ph=pf.querySelector('[name=photo]').files[0];if(ph)data.photo=await compress(ph,800,.6);
+      if(id){const old=S.products.find(x=>x.id===id)||{};if(price!==(old.price||0)||!old.priceAt||now()-old.priceAt>3600000){data.prevPrice=old.price||0;data.priceAt=now()}
+        await db.collection('products').doc(id).update(data);toast('انحفظ — السعر محدّث ✓')}
+      else{await db.collection('products').add({...data,companyId:S.user.uid,prevPrice:0,priceAt:now(),createdAt:now()});toast('انضاف المنتج ✓')}
+      go('mycompany')}catch(err){toast('صار خطأ: '+(err.code||err.message))}btn.disabled=false};
   const oq=document.getElementById('ownq');
   if(oq)oq.addEventListener('input',e=>{S.ownQ=e.target.value;const p=e.target.selectionStart;document.getElementById('view')._h=null;render();const n=document.getElementById('ownq');n.focus();n.setSelectionRange(p,p)});
   const q=document.getElementById('q');
