@@ -287,7 +287,7 @@ function viewHome(){
   <a href="#marahs" class="card" style="text-decoration:none;color:inherit;align-items:center;text-align:center;gap:6px;background:#E9DCC2;border:2px solid var(--teal)">${ic(I.marah,'#4A2E1A',30)}<b style="font-size:16px">الصنف والمزاين</b><span class="muted" style="font-size:12px">المرحان الموثّقة</span></a>
   <a href="#market" class="card" style="text-decoration:none;color:inherit;align-items:center;text-align:center;gap:6px;background:#E9DCC2;border:2px solid var(--teal)">${ic(I.store,'#4A2E1A',30)}<b style="font-size:16px">سوق الحلال</b><span class="muted" style="font-size:12px">بيع وشراء — غنم وماعز</span></a></div>
   <a href="#auctions" class="card" style="text-decoration:none;color:inherit;flex-direction:row;align-items:center;gap:14px;background:#E9DCC2;border:2px solid var(--teal)">${ic(I.gavel,'#4A2E1A',30)}<div style="flex:1"><b style="font-size:16px">المزاد</b><div class="muted" style="font-size:12px">مزادات الصنف بالفيديو واللايف</div></div>${S.auctions.filter(aOpen).length?`<span class="badge ok">${S.auctions.filter(aOpen).length} مزاد مفتوح</span>`:''}</a>
-  <div class="grid2"><a href="#supplies" class="card otile">${ic(CO_IC.box,'#13857F',24)}<div><b>مستلزمات الحلال</b><span class="muted">${coLive().filter(c=>c.kind!=='feed').length} شركة</span></div></a><a href="#feed" class="card otile">${ic(CO_IC.wheat,'#13857F',24)}<div><b>الأعلاف وأسعارها</b><span class="muted">تتحدّث يومياً</span></div></a></div>
+  <div class="grid2"><a href="#feed" class="card otile">${ic(CO_IC.wheat,'#13857F',24)}<div><b>الأعلاف</b><span class="muted">أسعار تتحدّث يومياً</span></div></a><a href="#supplies" class="card otile">${ic(CO_IC.box,'#13857F',24)}<div><b>مستلزمات الحلال</b><span class="muted">${coLive().filter(c=>c.kind!=='feed').length} شركة</span></div></a></div>
   <div class="grid2"><a href="#owners-sanf" class="card otile">${ic(I.marah,'#13857F',24)}<div><b>أصحاب الصنف</b><span class="muted">${S.marahs.length} مراح</span></div></a><a href="#owners-halal" class="card otile">${ic(I.user,'#13857F',24)}<div><b>أصحاب الحلال</b><span class="muted">${halalOwners().length} معلن</span></div></a></div>
   <div class="row"><h2 class="title" style="font-size:22px">المرحان</h2><a class="link" href="#marahs">عرض الكل</a></div>
   ${!S.loaded?'<div class="empty">جاري التحميل…</div>':list.length?list.map(marahCard).join(''):'<div class="empty">ما فيه مرحان بهذا البحث حالياً</div>'}
@@ -443,7 +443,7 @@ function viewMarket(){
   ${S.mkBreed!=='الكل'?`<h2 class="title">إعلانات ${esc(S.mkBreed)}</h2>`:'<h2 class="title">أحدث الإعلانات</h2>'}
   ${list.length?list.map(adCard).join(''):'<div class="empty">ما فيه إعلانات بهذا البحث</div>'}
   <a class="btn btn-dark" style="min-height:52px;font-size:16px;font-weight:800" href="#newad">${ic(I.plus,'#FFFFFF',20,2.2)}أضف إعلانك</a>
-  <div class="grid2"><a class="btn btn-line" href="#supplies">${ic(CO_IC.box,'#4A2E1A',18)}مستلزمات الحلال</a><a class="btn btn-line" href="#feed">${ic(CO_IC.wheat,'#4A2E1A',18)}الأعلاف وأسعارها</a></div>
+  <div class="grid2"><a class="btn btn-line" href="#feed">${ic(CO_IC.wheat,'#4A2E1A',18)}الأعلاف</a><a class="btn btn-line" href="#supplies">${ic(CO_IC.box,'#4A2E1A',18)}مستلزمات الحلال</a></div>
   <div class="grid2"><a class="btn btn-line" href="#owners-halal">${ic(I.user,'#4A2E1A',18)}أصحاب الحلال</a>${S.user?`<a class="btn btn-line" href="#myads">${ic(I.list,'#4A2E1A',18)}إعلاناتي</a>`:''}</div>
   <div class="muted" style="font-size:13px">الإعلان بـ${adPrice()} ريال ويبقى ${AD_DAYS} يوم، وتجدده من «إعلاناتي».</div></main>`;
 }
@@ -712,8 +712,8 @@ function viewCoMarket(kind){
   if(feed)ps=ps.slice().sort((a,b)=>(a.cat===b.cat?0:FEED_CATS.indexOf(a.cat)-FEED_CATS.indexOf(b.cat))||((a.price||9e9)-(b.price||9e9)));
   const cos=coLive().filter(c=>feed?c.kind!=='supplies':c.kind!=='feed');
   const lastUp=Math.max(0,...ps.map(p=>p.priceAt||0));
-  return `<div class="top"><div style="display:flex;align-items:center;gap:10px">${backBtn()}<div><h1 style="margin:0;font-size:26px">${feed?'الأعلاف وأسعارها':'مستلزمات الحلال'}</h1><div class="muted" style="margin-top:2px">${feed?'أسعار الأعلاف من الشركات والمحلات'+(lastUp?' — آخر تحديث '+relTime(lastUp):''):'معالف، أدوية، حظائر، أدوات ونقل'}</div></div></div>
-  <div class="otabs"><a href="#supplies" class="${feed?'':'on'}">مستلزمات الحلال</a><a href="#feed" class="${feed?'on':''}">الأعلاف وأسعارها</a></div>
+  return `<div class="top"><div style="display:flex;align-items:center;gap:10px">${backBtn()}<div><h1 style="margin:0;font-size:26px">${feed?'الأعلاف':'مستلزمات الحلال'}</h1><div class="muted" style="margin-top:2px">${feed?'أسعار الأعلاف من الشركات والمحلات'+(lastUp?' — آخر تحديث '+relTime(lastUp):''):'معالف، أدوية، حظائر، أدوات ونقل'}</div></div></div>
+  <div class="otabs"><a href="#feed" class="${feed?'on':''}">الأعلاف</a><a href="#supplies" class="${feed?'':'on'}">مستلزمات الحلال</a></div>
   <label class="search">${ic(I.search,'#6B5A45',20)}<span class="sr">بحث</span><input id="coq" type="search" placeholder="ابحث بالمنتج أو المدينة أو الشركة" value="${esc(S.coQ||'')}"></label></div>
   <div class="chips">${['الكل',...cats].map(c=>`<button class="chip ${sel===c?'on':''}" onclick="S.${feed?'feedCat':'coCat'}='${c}';render()">${c}</button>`).join('')}</div>
   <main>${coFreeOn()?`<a href="${S.myCo?'#mycompany':'#cojoin'}" style="text-decoration:none"><div class="freeban">${ic(CO_IC.box,'#FFFFFF',22)}<div><b>تسجيل الشركات مجاني الحين</b><span>اعرض منتجاتك ${feed?'وأسعار أعلافك ':''}مجاناً ${coFreeMonths()} ${coFreeMonths()>2&&coFreeMonths()<11?'أشهر':'شهر'}</span></div></div></a>`:''}
