@@ -42,3 +42,6 @@ window.CLOUDINARY = {
 // 8) البث المباشر داخل الموقع (Agora)
 window.AGORA_APP_ID = "d43d9fc8b6624dae880ed3c04747b855";
 window.AGORA_CERT = "fc241b15679549ef90c552837878d960";
+
+// 9) إيميل التواصل للتطبيق
+window.CONTACT_EMAIL = "mzayinalhalal@gmail.com";
